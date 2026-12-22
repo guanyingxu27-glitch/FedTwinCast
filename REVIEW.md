@@ -16,18 +16,16 @@ See wire_trajectories.csv and wire_groups.csv.
 
 ## 1. Check the results without a GPU
 
-Use the accompanying data archive. Point `T` at its **conv360/tables/review**
-directory. No model, account or proprietary plotting service is required.
-Use Python 3.11 or later with NumPy and pandas. These are CPU analysis
-tools. They can be run on a different computer from the training host.
-For example, in a clean analysis environment use
+Point `T` at the `conv360/tables/review` directory in the results archive.
+The checks run on a CPU with Python 3.11 or later, NumPy and pandas.
+To install the analysis and plotting dependencies, run
 `python -m pip install numpy pandas matplotlib pymupdf`. The local analysis
 environment uses Python 3.13.7, NumPy 2.2.6, pandas 3.1.0, Matplotlib 3.11.2
 and PyMuPDF 1.28.2. GPU training uses the separate environment described
 in the original README. Leave assertions enabled.
 
 ```bash
-# From the extracted code directory, give the results archive its own path.
+# Run from the repository root. Set T to the extracted results directory.
 T="/absolute/path/to/extracted-results/conv360/tables/review"
 OUT="$HOME/ftc-redraw"
 sha256sum -c SHA256SUMS.txt
@@ -78,7 +76,7 @@ The 46 review charts and the terminal row for the paper appear in
 topic under `conv360/review_fig*.py`. Their inputs are the CSVs named by
 `read()`. The article's original tables and the plots of training losses
 and stability use the original protocol described in the README.
-The document-rendering and workbook code is not required for training.
+Training does not require the plotting or document-rendering scripts.
 
 Each chart also writes an entry in `outputs/ReviewSources`. These records list
 the CSVs read to draw that figure and the plotting modules on the export stack.
@@ -92,12 +90,10 @@ The original README lists the pinned dependencies, hardware, checksums and
 preparation steps. Use a new Linux workspace outside the source tree with
 file names limited to ASCII letters, digits, slashes, dots, underscores and
 hyphens. Allow space for four-byte intermediate arrays and cached activations.
-The scripts do not contact a rental provider. They do not request a cloud
-credential, launch a scheduler or power down a machine. The original input
-download step is the only network-dependent part. The pinned files may be
-prepopulated as described in the README.
+Only the initial input download requires network access. For offline runs,
+stage the pinned files as described in the [README](README.md).
 
-Run the commands below from the extracted FedTwinCast directory. Repeat with
+Run the commands below from the repository root. Repeat with
 `M=q15` and `M=q30` and each of `banking clinc massive`. The identifiers
 refer to Qwen2.5-1.5B-Instruct and Qwen2.5-3B-Instruct. The first list covers the six original paired
 training seeds. The separate
@@ -322,7 +318,7 @@ model loops.
 
 ## 6. Provenance and limitations
 
-The code is released locally under the terms in [LICENSE](LICENSE).
+The project code is available under the [MIT License](LICENSE).
 The [attribution file](ATTRIBUTION.md) covers external data separately.
 The verification directory contains no credentials, pretrained weights,
 test text or raw user logs. Historical analysis scripts in `conv360/`

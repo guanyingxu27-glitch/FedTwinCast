@@ -1,11 +1,11 @@
-**New verification studies.** Start at [REVIEW.md](REVIEW.md) for the full comparisons, or read the original protocol below.
-
 # FedTwinCast
 
-Reproducible experiments for history-dependent LoRA broadcasts. The original
-experiment and the shared-readout extension use the same users, batches,
-adapter rank and packet budget. This repository contains Python, C++ and
-shell scripts. It starts no cloud instance and needs no AutoDL account.
+FedTwinCast studies how a receiver's cache affects the reconstruction of
+LoRA updates across broadcasts. The original experiment and the shared-readout
+extension use the same users, batches, adapter rank and packet budget.
+
+This guide covers training and wireless replay. See [REVIEW.md](REVIEW.md)
+for supplementary experiments, numerical checks and plots.
 
 ## What the comparison measures
 
