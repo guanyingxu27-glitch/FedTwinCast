@@ -1,0 +1,33 @@
+# Local environments, caches and secrets
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+.env
+.env.*
+*.pem
+*.key
+*.log
+*.so
+*.dll
+*.o
+.DS_Store
+Thumbs.db
+
+# Local training and analysis artifacts. The distributed trace windows
+# under conv360/ are intentionally versioned.
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+/cache/
+/data/
+/models/
+/checkpoints/
+/outputs/
+/conv360/analysis/
+/conv360/results/
+/conv360/tables/
+/conv360/outputs/

@@ -1,0 +1,7 @@
+{
+  "title": "First post-ACK release only. Post hoc implementation diagnostic motivated by long serial cold-start cycles.",
+  "lock": "All 216 v14 releases. Same targets, masks, history, gain fitting and acceptance tests. Both schedules run on each host with the same input. No version selection, no extrapolation across incompatible hardware.",
+  "schedules": "One logical CPU vs two logical CPUs. The second thread rebuilds the base state from the recovered history concurrently with the existing open-loop packet plan; both computations start only when the v13 acknowledgement has been received and history recovered. Wait for both before gain evaluation. No information from v14 enters either computation. No target creation or classification in this interval.",
+  "timing": "First seed of each task includes an excluded preheat on link 1 for both kernels. One measurement per paired release, with alternation balanced within task and seed, independent of scores. Record monotonic wall time, add the earlier radio trace only once and report all misses, median, p95 and maximum. No network RTT between edge and central server, training time, or claims of deployment.",
+  "check": "Reject reporting if any serialized datagram differs from the prior unpaired timing run. Report as additional, paired implementation sensitivity, not a modification to the paper's method."
+}

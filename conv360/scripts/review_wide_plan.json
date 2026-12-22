@@ -1,0 +1,27 @@
+{
+  "id": "post-review/matched-seven/v1",
+  "status": "Supplementary validation-range stress test. The 3-rate controls and earlier extended-range results remain unchanged. Initiated after validation selected 19/20 endpoints on the 1.5B BANKING77 3-rate comparison. Test results were inspected in the parent study. Use descriptive intervals conditional on the development choices. This is not a prospective replication.",
+  "design": "Both readouts, all 10 update schemes, 6 fixed seeds, 2 sizes, 3 tasks. Reuse immutable nominal, 3-rate or 7-rate training trials when protocol and rate are identical. Do not use early stopping. The first three arms and their order are unchanged. Additional range is exactly the original seven-rate grid for the shared multi-view experiment, including the 1/8 and 8 endpoints. Do not expand further based on these results. Report boundary selections and retain the wider original baseline sweep.",
+  "multipliers": [
+    1,
+    0.5,
+    2,
+    0.25,
+    4,
+    0.125,
+    8
+  ],
+  "ticks": [
+    336,
+    342,
+    348,
+    354,
+    360
+  ],
+  "selection": "Maximize validation hits summed over all six seeds and five validation checkpoints inside each method/readout/size/task. Resolve ties by first index in the grid. Select the external control on the same validation set among the six comparators in the original order. Also report max test mean as sensitivity. Reuse an existing trial only if equal rates, source, seeds, validation and test identities match. No grid winner may be changed by held-out test results.",
+  "source": "review_plan.json",
+  "prefix": "review_equal_plan.json",
+  "prefix_sha256_start": "ebbb210ccb09",
+  "prefix_code": "review_equal.py",
+  "prefix_code_sha256_start": "6a5e63d9eb3d"
+}

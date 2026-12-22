@@ -1,0 +1,20 @@
+Additional control. Reliable transport. After inspecting the BANKING77 3B
+results with FP32 Fed-SB, also serialize its middle factor at half precision
+in BOTH directions. This is a study-specific sensitivity analysis, not the
+wireless Reed-Solomon control, and not an additional published baseline.
+Initialize exactly as in the paired shared-readout run. For each client,
+cast the local FP32 middle factor to FP16 and transmit it, decode in FP32,
+average all eight messages, cast the mean to FP16, and decode it at the
+receivers. Do not change local optimization or the initialization overhead.
+Each direction uses 2,048 payload plus two 56-byte headers per message.
+Every method has the same first 360 rounds of sampled examples.
+
+Report the 360-round endpoint AND the last round admitted under the total
+budget of 360 rank-four uploads. Extend the same roster generator and
+stepsize rule beyond 360. Use the seven existing Fed-SB rates. Select one
+rate at each endpoint by the last five six-round-spaced validation
+checkpoints ending at that endpoint, averaged over the same six seeds.
+Use the first grid entry to break a tie. Lock before evaluating either
+test endpoint. Keep both results and all original FP32 controls. The extra
+rounds use more steps and client computation; report these costs separately.
+Use the same alternative for all six task-backbone pairs.

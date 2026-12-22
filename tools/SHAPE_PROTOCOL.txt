@@ -1,0 +1,17 @@
+Exploratory validation experiment fixed before server-step trials. No inference
+on held data in this screen. The rank-four two-bit upload with residuals, full
+right-factor downlink, source calibration, local steps and participation are
+held fixed. Only the server update may change. The column transformation is
+computed from the unit-norm descriptors of the source split. The shared class
+queries and readout are unchanged. A short protocol description and complete
+code belong with any measurements.
+
+Use seven transforms and the identity, rates 0.004 and 0.012. Per condition
+and transform choose the rate with greatest mean validation accuracy at
+rounds 336, 342, 348, 354 and 360 (earlier grid entry if tied). Select one
+common rule by mean accuracy across the three tasks and two models at seed
+62001. Prefer identity in a tie. Carry per-cell rates and control rates to
+62002 without changes. Continue to the packetized model only if accuracy
+increases by at least 0.10 percentage point on both seed averages and
+average cross-entropy is lower on both. This experiment is reported separately
+from loss weighting. No crossing of the two screens or selection on test scores.

@@ -1,0 +1,17 @@
+Post-grid validation sensitivity for the shared readout, following the
+same boundary principle as in the original-readout experiments. All 2,268
+validation trajectories of the new seven-rate experiment and at least the
+first endpoint comparison were available before this specification. Never
+replace those primary results, transmission runs or stopping conditions.
+
+For each of the original nine methods on each task and backbone, select
+by the recorded mean of the final five validation checkpoints across all
+six paired seeds. When the winner is at the largest (smallest) learning
+rate, add the three successive doublings (halvings) of that rate. No further
+expansion. Keep all other choices unchanged. Use the same 360-round schedule,
+rosters, optimizer, batch order, readout, and evaluation. New choices must be
+locked within each task and scale before new test scoring. Keep the first
+rate in grid order in case of a tie. Report any remaining boundary.
+This tests sensitivity to search limits and is not an independent study.
+Do not infer global optimizer optimality. Changes in this diagnostic do not
+retroactively retune the budget, half-precision, or packet experiments.

@@ -1,0 +1,33 @@
+Replication under new training seeds. Policy fixed before any initialization
+or scoring of seeds 62101 to 62106; no intervening configuration search.
+
+This is a follow-up after the first six runs and their scores. The pre-existing
+task splits, input files, official test examples and the fitted readout rule
+are reused. Only the random training seed changes; it affects initialization,
+ownership, minibatches and the participating clients. This is an independent
+replication with respect to the seed only. It is not a new test set, new
+population or independent deployment. Keep the two cohorts separate.
+
+Use all 6 new seeds for each of Qwen2.5-1.5B-Instruct and 3B-Instruct on
+MASSIVE, CLINC150 and BANKING77. Keep the original client allocation rule
+(concentration 0.35, same assignment to 64 shards, new terminal ownership).
+Run 360 reliable rounds with all six core implementations at their previously
+locked expanded-grid learning rates. Include factor-wise averaging and
+uncompressed B as distinct controls. FTC-R4+ uses the previously fixed
+two-packet rank-four upload with residual feedback, the normalized soft
+preconditioner with shrinkage and ten-packet broadcast at .012 except
+q30 banking .004. No learning rate, schedule, readout, error metric,
+stopping criterion, model state, data partition, seed or packet choice
+may be selected based on these runs. No other FTC variants are tested on
+this follow-up. All seeds and methods must finish; retry failures only.
+There are 6 x 6 x 9 = 324 trajectories.
+
+The primary comparison is the final mean accuracy difference against the
+best of the six independent published-method implementations per cell.
+Also report macro F1 and cross entropy against each corresponding strongest
+competitor separately. Repeat with the two additional controls included.
+Use the original 5000 paired draws over seeds and test requests, reselecting
+the relevant competitor on each draw of the accuracy gap. Publish all signs,
+including any ties or losses. The total-byte stress and the wireless-channel
+study use the original six training seeds only. Do not pool the cohorts to
+turn a negative replication into a win.

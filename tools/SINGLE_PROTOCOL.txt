@@ -1,0 +1,19 @@
+This experiment isolates the client upload at the one-packet boundary.
+Use one predetermined profile throughout: rank 2, two-bit coordinates,
+blocks of 256 entries, FP16 directions and FP16 scales. Each update is
+1,184 payload bytes and one 56-byte header. Keep all six seeds and the
+locked per-task learning rate from the standard shared readout. Keep the
+residual locally until the same client's next participation. Send all ten
+downlink packets, every receipt and the same initialization as rank four.
+Do not change the server optimizer. No choice among profiles is made on
+these results. Run validation first and hash-match the replayed 360-round
+server path, ten-packet payloads, quantized messages and costs on held runs.
+Retain all seeds for all tasks, even if mean accuracy decreases.
+
+Report paired changes against the original rank-four client compression
+and all named 360-round controls. Include the symmetric FP16 Fed-SB
+transport replicate at 360 rounds. The new round and cumulative budget
+are smaller than the original rank-four budget. Never apply a competitor's
+60%-longer training results to the new budget without restating its cap.
+This is an extra robustness experiment, not a replacement of the earlier
+readout, rate or byte-matched studies. It measures reliable reception.

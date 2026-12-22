@@ -1,0 +1,12 @@
+Original readout. Independent reproduction from a staged clean directory.
+Qwen2.5 1.5B final QKV, BANKING77, seed 62001, original rate index 0.
+All raw arrays compared element by element, including predictions and 360 server hashes.
+EXACT avg fields 21 rounds 360 val preds 66000 sha256 f49d18a00f07f475515b94fc188618a82943dc00248ca2b0bd542dcc3449faeb
+EXACT ffa fields 21 rounds 360 val preds 66000 sha256 80bf0daeb66a915f778b4e90a5ffee2f77e33127370e1ae1b8ae97018ca2cd23
+EXACT flex fields 21 rounds 360 val preds 66000 sha256 9a0ed46b9a1d5b8118bc9445762ff715c4740a0e51c7d4579fab3c09b1c2f304
+EXACT rot fields 21 rounds 360 val preds 66000 sha256 1160d595205082cfffd52967a65edfd2b17e741b834fde74714783363344aed1
+EXACT fedex fields 21 rounds 360 val preds 66000 sha256 bb8bf63c9ec7a7012864d01560c4a2ab4c04bbc1b7a37abee578c2f529426426
+EXACT fedotab fields 23 rounds 360 val preds 66000 sha256 b9ce412e56a1827a980b46b0f68471106874b5b004f294d01863a111f6514a9d
+EXACT fedsb fields 21 rounds 360 val preds 66000 sha256 90e8f8eec26cde9d7cc073c1ef64749cde5af2914306d2683dff8807c50c5534
+EXACT right fields 21 rounds 360 val preds 66000 sha256 c574eb554f28c1f4eead0114598d4817b3b7f3d33bc7e8489b67e7c7d0519f88
+EXACT fedtwincast fields 23 rounds 360 val preds 66000 sha256 05ea096b463cb840caf02c52f33e584fe2bda7a5e4dbd1688649eb41abb0d252

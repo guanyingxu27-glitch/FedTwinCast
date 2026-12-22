@@ -1,0 +1,54 @@
+{
+  "cache/r190-tmc-3b/model/config.json": {
+    "sha256": "eed00b17e22553979d090fa492e587e92885e328914c8e0b0b78f0a0d3576b3b",
+    "url": "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/resolve/main/config.json"
+  },
+  "cache/r190-tmc-3b/model/model-00001-of-00002.safetensors": {
+    "sha256": "67347b23fb4165b652eb6611f5e1f2a06dfcddba8e909df1b2b0b1857bee06c2",
+    "url": "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/resolve/main/model-00001-of-00002.safetensors"
+  },
+  "cache/r190-tmc-3b/model/model-00002-of-00002.safetensors": {
+    "sha256": "a40d941d0e7e0b966ad8b62bb6d6b7c88cce1299197b599d9d0a4ce59aabfc1d",
+    "url": "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/resolve/main/model-00002-of-00002.safetensors"
+  },
+  "cache/r190-tmc-3b/model/model.safetensors.index.json": {
+    "sha256": "bc8aaa0c87d4335177e01c765f1de0db81661c67c1a72fbfb0d521b09f5ddc56",
+    "url": "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/resolve/main/model.safetensors.index.json"
+  },
+  "cache/r190-tmc-3b/model/tokenizer.json": {
+    "sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "url": "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/resolve/main/tokenizer.json"
+  },
+  "data/banking_categories.json": {
+    "sha256": "53261da888122daf2d120d925458631d9619e15d82e56052e7a42e535ce32b63",
+    "url": "https://raw.githubusercontent.com/PolyAI-LDN/task-specific-datasets/master/banking_data/categories.json"
+  },
+  "data/banking_test.csv": {
+    "sha256": "d12d6e3bc4c3103966ae786dc435913c0c563dfa328f5a3646d0e62cfeeb474d",
+    "url": "https://raw.githubusercontent.com/PolyAI-LDN/task-specific-datasets/master/banking_data/test.csv"
+  },
+  "data/banking_train.csv": {
+    "sha256": "b06e26ac675513959a63135f11b94ea7786ed02da65db93a5650d8838cbc664b",
+    "url": "https://raw.githubusercontent.com/PolyAI-LDN/task-specific-datasets/master/banking_data/train.csv"
+  },
+  "data/clinc_full.json": {
+    "sha256": "36923c3705a59e08fe9c3883d8bc2dd966ef93e22cb78ac41171782a698d56e0",
+    "url": "https://raw.githubusercontent.com/clinc/oos-eval/master/data/data_full.json"
+  },
+  "data/massive11.tar.gz": {
+    "sha256": "4cba5faa11c71437928e17cb1b9b3d8b8e727e7ea363a3a9a8045e19c0491577",
+    "url": "https://amazon-massive-nlu-dataset.s3.amazonaws.com/amazon-massive-dataset-1.1.tar.gz"
+  },
+  "model/config.json": {
+    "sha256": "98d2ff8cc47488d08a2b0b3acf4eb99ef210779b42bd48605f6b8e36acdbf670",
+    "url": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/config.json"
+  },
+  "model/model.safetensors": {
+    "sha256": "dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee",
+    "url": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/model.safetensors"
+  },
+  "model/tokenizer.json": {
+    "sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "url": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/tokenizer.json"
+  }
+}

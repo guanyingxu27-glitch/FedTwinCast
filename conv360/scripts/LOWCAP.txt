@@ -1,0 +1,34 @@
+Communication-limited delivery, follow-up analysis.
+This rule was set after inspecting the first cohort's 240 and 360 outputs.
+Some replication trajectories had already started. Do not select a checkpoint
+using the accuracy, loss or latency of any run. No additional parameter search
+on any FTC variant is permitted in this diagnostic.
+
+Display the last previously scheduled evaluation at or below the total bytes
+of 360 rounds of the FP16 Fed-SB transport in each cell, including the one-time
+initialization, uplink, downlink, headers, final delivery and feedback. Verify
+that this is round 240 in all six cells and that the next scheduled point,
+246, exceeds this cap. Report this endpoint for FTC-R4+ and compare it with
+all six named study implementations at 360 rounds and the two separate
+uncompressed internal controls. Use identical scoring for the initial and
+later cohorts and keep them separate. Transfers on the new seeds are not
+retrained under the caps. For the original cohort also include SB16. Report
+each accuracy margin relative to the strongest alternative at the cell level,
+the analogous macro F1 and cross-entropy margins and every byte difference.
+Report 5,000 paired seed-request draws with comparator reselection and six-cell
+Bonferroni intervals. Independently show whether the stability condition has
+already been met. The budget endpoint is not a convergence guarantee, a timing
+experiment or a universal claim about other allowable transport encodings.
+
+Second stress test. Use the original cohort only. Refit the six competitors
+under this tighter limit in FP32, FP16 and four-bit transport with all the
+original client messages and headers. No retuning of FTC-R4+. Reuse the
+locked 360-round FP16 Fed-SB study, and also check its last-validation-point
+choice with the existing seven-rate validation records when available. Preserve
+the original locked result even if different. For every other precision use
+the seven-rate grid fixed at the earlier cap, recompute all feasible complete
+rounds and select by validation accuracy at the budget end. Verify the actual
+validation predictions and byte counts at the chosen rate before scoring
+on test. Include every feasible format in the strong comparator pool. Mark
+infeasible formats explicitly. Do not count empty-training initializations
+as completed training rounds. This additional budget is an exploratory test.

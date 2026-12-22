@@ -1,0 +1,28 @@
+Independent training-seed check of the communication comparison.
+This follow-up was specified after the first (62001--62006) budget stress
+test. The 62101--62106 fixed-training study had started. No replication
+accuracy has been used for setting hyperparameters. Reuse the same splits
+and all new-seed client and data plans. No new held-out population is implied.
+
+Choose a single focal method, FTC-R4+, at its already defined 360 rounds.
+Also evaluate it at round 240, the last scheduled round within the smaller
+cap in LOWCAP.txt. Use these same checkpoints for both seed cohorts. Apply
+the corresponding initial training-seed validation locks (including the final
+delivery and packet overhead) to all six peer implementations, each over
+FP32, FP16 and block-Q4. Preserve the shorter runs for large transmissions,
+the additional delivery rounds for small transmissions, and all failures.
+For the narrow cap mark the two infeasible FP32 transports on both cohorts.
+Also include the earlier window-selected 360-round FP16 Fed-SB check if
+its selected rate differs from the endpoint rule. At most 18 configurations
+in the first cap and 17 in the second. Reuse exact duplicate computations.
+
+Use no new learning-rate sweep and no scored predictions to select a rate,
+a precision or a seed. Charge the complete broadcast and uplink costs on
+the common reliable link. The two client-transport precision variants are
+study extensions. Each baseline receives the strongest score of all of its
+valid configurations for each criterion. Report six paired cell contrasts
+per cap and cohort with the 5000-draw reselected seed-request bootstrap.
+Keep the cohorts separate. Include within-six and across-12 cell intervals
+on both budgets for each cohort. Test data are the same as in the prior
+study. Neither budget makes a statement about computation time or real
+wireless conditions.

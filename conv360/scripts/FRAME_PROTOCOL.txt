@@ -1,0 +1,38 @@
+Exploratory one-packet server optimization
+
+This follow-up was specified after the ordinary and shared-readout comparisons
+and the rank-four optimizer validation. It cannot be considered independent
+confirmation on new test data. No test inputs, per-example test errors or new
+client statistics may enter the preconditioner or the model selection rule.
+Keep the initial comparisons and the unmodified single-frame trajectories.
+
+The target is joint accuracy and traffic under reliable ten-packet reception.
+Use 360 rounds, the same participants, examples, initialization, readout,
+client learning rules and server decay. Each of eight participating clients
+uploads one 1,184-byte payload. Each payload contains the two leading left
+frame vectors in FP16, 4,096 2-bit coefficients and 16 FP16 scales. The
+client keeps its own residual. The inference copy never updates the cache.
+All seven candidates use this payload. All have the same actual cost.
+The server can shape the optimizer increment by an inverse square root of
+I plus alpha times the trace-normalized source feature second moment, with
+mean squared spectral response one, and regularize towards the initial B.
+The feature second moment is computed once on the initialization split.
+
+Use the following fixed menu in every model-task cell.
+0. Keep the original update at the previously locked full-upload rate.
+1. White, alpha 0.25, no anchor, lr .004.
+2. Blend, alpha 0.25, anchor .004, lr .004.
+3. Blend, alpha 0.25, anchor .004, lr .012.
+4. Soft, alpha 4, anchor .004, lr .008.
+5. Soft, alpha 4, anchor .004, lr .012.
+6. Soft, alpha 4, anchor .004, lr .016.
+
+Select highest validation accuracy averaged over seeds 62001 to 62006 and
+rounds 336,342,348,354,360, breaking exact ties by the earlier index.
+Write a receipt with all input hashes before computing this extension's
+test predictions. A selected zero reuses the unchanged, matched control.
+Report all tasks and both models, including losses, reversals, score ties,
+byte costs and training stability. This configuration has extra tuning and
+is a supplementary sensitivity analysis, not a replacement for the primary
+seven-rate comparisons. Compare it to the expanded learning-rate ranges
+and the lower-precision baseline. No further grid search within this arm.

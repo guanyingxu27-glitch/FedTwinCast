@@ -1,0 +1,36 @@
+Orientation: protocol for a further seed cohort (2026-12-22).
+This follow-up was proposed after inspecting earlier scores. It is not the
+original experiment. No test-example identifiers or held-out predictions are
+used in the selection rule. Earlier tables, including failures, stay fixed.
+
+Run only if ORIENT.txt development and full-packet-validation gates pass.
+Use that single setting unchanged on all cells. Collect seeds 62201--62206
+using the original preparation/split and ownership protocol, without using any
+seed for tuning. Each method reads exactly the same train schedule and the
+same fixed-readout outputs for the initial state. Use the two Qwen models and
+three tasks, all public implementations at their already fixed learning rates,
+Full B, factor averaging and FTC-R4+ from FRESH.txt. A new feature centering
+operator is learned entirely from the initialization split, on the server.
+The left factor of LoRA is not replaced by the optimizer's left preconditioner.
+No labels or activations from participating devices are transmitted.
+
+The two additional arms are the preselected configuration and a matched
+learning-rate control: the original second moment on the right and identity
+on the left. Both use the same initial learning rate (and schedule) as the
+selection. If this control duplicates FTC-R4+ or the selection, require
+bitwise agreement for the duplicated run. Never count it a second time
+in any average. The only exception to equality of the numerical results for
+duplicates is a documented failure of reproducibility, to be investigated
+rather than averaged. Keep four uplink directions, two bits, error feedback,
+10 packets and 360 rounds. Do not change the primary paper setup.
+
+Report the new setting at round 360 compared with (i) the strongest of
+the six named methods, selected separately for each metric in each cell,
+(ii) the unmodified FTC-R4+, (iii) the matched-step control, and (iv)
+the strongest of the six plus the two uncompressed controls. Count changed
+predictions and seed wins. Report per-cell differences plus paired intervals
+that resample training seeds and test requests. Include all six cells and
+any regressions even if the overall effect is negative. A better test score
+cannot replace the earlier protocols. Same test set, new training randomness;
+neither population transfer nor a gain-protection theorem is tested by this
+experiment. Do not use this cohort for any follow-up configuration search.

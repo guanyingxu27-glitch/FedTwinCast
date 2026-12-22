@@ -1,0 +1,20 @@
+{
+  "id": "post-review/equal-opportunity/v1",
+  "status": "Exploratory sensitivity study using the existing six training seeds and the same validation and test partitions as the original experiment. Published outcomes were inspected before defining this diagnostic. Not a prospective independent test.",
+  "design": "2 heads x 10 updates x 2 backbone sizes x 3 tasks x 6 seeds x 3 learning rates x 360 rounds. Same participants, sample schedules, cutoff, optimizer family and descriptors as review_plan.json. Change only the learning rate within each cell.",
+  "rule": "For each update, head, backbone and dataset, choose among three fixed multiples of that method's nominal rate from review_plan.json fixed. Maximize total correct predictions over all six validation seeds and checkpoints 336,342,348,354,360 (identical validation labels each time). Ties retain first in multiplier order. Pair every update with all six comparators under the same head; choose validation leader by the same rule, ties in original comparator order. Report test-max sensitivity separately. No test score can change the chosen index.",
+  "multipliers": [
+    1,
+    0.5,
+    2
+  ],
+  "ticks": [
+    336,
+    342,
+    348,
+    354,
+    360
+  ],
+  "inputs": "For 6 references + right and FTC with the multi-view head, use the original identical validation archive (rates 0-2). For the other cells reuse validation arrays at already scheduled head crossover rates. Run validation-only jobs for all missing choices. Use a sealed per-size per-task list before additional test evaluation, reusing matching trials, and verify the complete sequence of server hashes and the last five validation predictions. Selected test outcomes are descriptive. The additional scans are not part of per-deployment bytes or latency.",
+  "constraints": "Single head emits ordinary logits only. FTC-R4+ still uses the training-side spectrum to precondition updates. Multi-view calibration is recomputed where appropriate. There is no removal of descriptors from the R4+ optimizer or reoptimization of structural choices. This does not equalize compute, initialization methods, or the number of exploratory studies before review. Each method has the same number of trials per cell."
+}

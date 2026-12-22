@@ -1,0 +1,17 @@
+Client-allocation robustness study, supplemental. No optimization allowed.
+The .35 split and all previously observed results stay in the report. Reallocate
+only fine-tuning requests using Dirichlet concentrations .10 and 1.00 and the
+original size ceilings. Keep language stratification for MASSIVE. For each of
+the six initialization seeds choose a fresh independent training allocation
+(seed 629001 + training seed) and independently resample within-client batches
+(seed 835103 + training seed). Use the original 24-client owner assignments
+and per-round participation. The six competitors, factor average and full B
+use their original expanded validation choices. The R4 preconditioned variant
+keeps its fixed rate, optimizer and upload scheme. Repeat on all three tasks
+and two backbones, 360 reliable rounds, no early stopping and no retuning.
+All nine arms see exactly the same roster, minibatches, features and test rows
+within a pairing. Scores use the complete saved prediction vector at round 360.
+Keep paired accuracy, macro-F1, cross entropy, cost, concentrations and measured
+average total variation of class frequencies. Report every combination with
+negative outcomes and intervals. This varies training allocations, not the
+test distribution. It is not an independent replication on unseen tasks.

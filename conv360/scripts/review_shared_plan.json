@@ -1,0 +1,12 @@
+{
+  "title": "Shared-test client replication. Locked conditional diagnostic on CellReplay 30 ms",
+  "inputs": "All 216 settings in the two size rows (six registered model seeds per task and six corresponding radio traces). Version 24. No new training, head changes or selection.",
+  "selection": "No exclusions, no threshold tuning. Preserve enrollment, role-3 labels and ORIGINAL predictions on the primary allocation exactly. Changing the evaluation allocation does not alter caches or communication.",
+  "target": "Within each size, task, seed, trace and receiver use the same held inputs for all methods. Evaluate the actual frozen decoded right factor of EACH of the 24 clients on the complete held set. Reuse exact duplicate float32 right factors only.",
+  "partitions": {
+    "balanced": "Original randomly interleaved disjoint shards.",
+    "common": "Every receiver sees all held examples. The same requests recur; do NOT treat them or the 24 deployments as independent observations.",
+    "skew": "Additional simulated stress, not real user streams: assign each true held class once with a symmetric Dirichlet draw at concentration 0.35 across 24 terminals. NumPy PCG64 seed 738200 + model run seed, one draw per nonempty class. Redraw partition only for an empty receiver. Same assignment for all methods, traces and model sizes."
+  },
+  "report": "Per-configuration client mean/min/lower decile (fractional 2.4 terminals), paired task declines at strictly below 0, -0.5 and -1 pp, worst loss and per-client macro F1 on represented classes. For the common-test partition add dispersion and threshold counts. Bootstrap at model seed level, conditional on task and replay. Real handheld deployment, real user identity and RTT are outside the claim."
+}

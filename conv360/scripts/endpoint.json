@@ -1,0 +1,18 @@
+{
+  "title": "Cohort endpoint transfer check. Additional fixed-target replication with the measured delivery baselines",
+  "stage": "2026-12-21 UTC. Chosen after inspecting the earlier fixed-target experiments and constant-rate controls. Before any long-budget lock and paired confirmation. Does not feed parameter or stopping decisions.",
+  "condition": "For every locked model and task, H is the earliest common stop from reporting.json. Reconstruct the reliable full right-factor target at rounds ceil(sH/24) for versions s=1..24. Require identity of all server hashes and all selected-time target predictions in the corresponding confirmation. Do not use this control to extrapolate wireless training convergence.",
+  "factors": "2 models, 3 tasks, 6 seeds and the same terminal assignment, channel panels and receiver timing as in the 120-round study. In each of 15 gNB and 18 cell panels test the 5 gain-selection rules, a terminal projection and three delivery coding schemes. All results are paired. Use every panel. Uncompressed target for scoring only.",
+  "readings": "Include held-out top-1 and macro F1 at the common training endpoint. Compare signed percentage point gaps against the reliable target and unmodified decoder. Also compare parameter error per exposure and count improvements, ties, harms for versions 14-24. Aggregate counts before averaging. For performance averages, apply the same base-station and cell weights as the earlier fixed-target test, then average training seeds. Use reported paired-seed intervals. No reuse as independent samples of the earlier communication panels.",
+  "groups": [
+    "baseline",
+    "mean",
+    "full",
+    "singleton",
+    "fedtwincast",
+    "local_projection",
+    "svd_rs",
+    "mtdc_rs",
+    "tq_mse"
+  ]
+}

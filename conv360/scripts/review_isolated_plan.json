@@ -1,0 +1,6 @@
+{
+  "version": "idle-block-v1",
+  "reason": "Paired switch timing while other jobs were active may reflect CPU contention. Repeat after project training processes finish, without allocating another server. No claim of exclusive host CPU access.",
+  "rule": "Do not change any computation in review_overlap.release. Same sources, inputs and full v14 cells. Keep every existing case regardless of time. Reverse the schedule order within each pair. Before and after timings, verify an empty compute process list using nvidia-smi. Record wall-clock boundaries and host load averages outside the timed region. Results kept separate, never replace the original. Compare final datagrams and screening counts against both cohorts.",
+  "scope": "Replay trace + host processing, not deployed wall time. This run uses the same per-model host; the comparison is within a server, not between different backbones. Excludes the same processing as review_overlap_plan.json."
+}

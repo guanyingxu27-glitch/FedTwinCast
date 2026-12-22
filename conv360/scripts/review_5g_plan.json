@@ -1,0 +1,29 @@
+{
+  "id": "post-review/5g-projection/v1",
+  "scope": "Cross-check the local interval method across both model sizes on the original 15 5G traces. Reuse archived 1.5B projection_5g_v1. Compute 3B only, no validation or selection, immutable std head. Same 24-version target, groups, packets, radio traces and test shards as the original experiment.",
+  "sizes": [
+    "q15",
+    "q30"
+  ],
+  "tasks": [
+    "massive",
+    "banking",
+    "clinc"
+  ],
+  "seeds": [
+    62001,
+    62002,
+    62003,
+    62004,
+    62005,
+    62006
+  ],
+  "profiles": 15,
+  "versions": [
+    8,
+    16,
+    24
+  ],
+  "primary": 24,
+  "analysis": "Compare projected vs original and projected vs FTC on each test shard and terminal/version. Report all 15 traces and six seeds. No accuracy claim from parameter nonincrease. Validate original-gain predictions exactly against the 3B archive, check local receiver consistency by omitting lost datagrams for terminals 0/11/23. No privacy-sensitive text or extra training data."
+}

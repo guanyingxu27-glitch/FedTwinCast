@@ -1,0 +1,20 @@
+Before any additional preconditioned packet runs, verify the two dense-downlink 
+screening seeds against the previously stated SHAPE_PROTOCOL, including both 
+the accuracy margin and lower loss. On failure, do not run this extension.
+
+If eligible, the update rule and rates remain frozen as in shape_choice.json.
+Use the same rank-four two-bit residual upload and the common readout.
+Run the selected rule and an identity transform at the SAME per-cell rates,
+both with the actual ten-packet downlink, without loss weighting. Keep the
+original 360-round comparisons and the original upload ablation unchanged.
+Measure validation accuracy over the last five checkpoints. Use only the four
+remaining seeds (62003,62004,62005,62006) and average the six model-task pairs
+equally to decide whether to continue. Publish all 24 comparisons, including
+negative cells. Proceed to all six paired held evaluations only if mean
+accuracy improves by at least 0.10 pp relative to BOTH identity at the matched
+rate and the previously fixed rank-four upload, mean validation loss is
+lower versus both, and averaged macro-F1 does not fall versus either.
+
+Treat this result as an optimizer ablation. Do not claim improvement by the
+safety test. Do not replace any of the original baselines, primary comparison
+rates, payload settings, uncompressed comparison, stability rules or endpoints.

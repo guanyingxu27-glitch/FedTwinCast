@@ -1,0 +1,8 @@
+{
+  "title": "Frozen-output diagnostic — not a gain test or a proposed extension",
+  "scope": "Same held-out predictions, original evaluation partition and all 216 model/task/seed/trace rows of CellReplay 30 ms at v24. A post hoc explanation of parameter / task disagreement. No hyperparameter, threshold, candidate or model selection. Includes methods with losses.",
+  "inputs": "Reconstruct each right factor from archived frames and run the original last layer only. Require every argmax to match the previously archived prediction before examining any aggregate. No data flows to fitting.",
+  "statistics": "With u the original logits and v each delivered set of logits, record the top-two margin g on u, signed relative score width s=max(v-u)-min(v-u), top-one label switches, wrong-to-correct and correct-to-wrong events, and paired cross-entropy on the same test rows. If g>s the maximum-scoring label must be unchanged. Verify this implication without fitting. Report empirical counts only, not the converse. This post-delivery sufficient condition does not certify future on-device accuracy.",
+  "strata": "Rank margins per original model, task, seed and trace over all held requests. Original lowest 10% by rank (ceiling with stable sorting), other 90%, and all. Equal count per label observation, and a separate equal-task summary by seed. Preserve each receiver ID for linkage to its parameter change. All joins by task, model, seed, link, row and receiver. Aggregate prediction ties at the original output precision.",
+  "scope_limit": "Not an independent generalization study. No tuning, no handheld device deployments and no user-population claims."
+}

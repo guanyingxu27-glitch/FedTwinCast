@@ -1,0 +1,63 @@
+{
+  "id": "post-review/fixed-seven/new-training-seeds/v1",
+  "purpose": "Confirm the role of the readout under exactly equal search opportunities. Conditional training-seed replication on the existing data split. All pre-existing campaigns are separate. Selection examples have been inspected. The original test set has been used before. This does not imply external validity for new requests or independent model selection across datasets.",
+  "decision": "Study motivated by differences between the fixed-step and three-rate results. The rule was fixed before generating any run on the seeds listed below. No changes to rates, datasets, seeds or horizon in response to these results.",
+  "seeds": [
+    62301,
+    62302,
+    62303,
+    62304,
+    62305,
+    62306
+  ],
+  "excluded": [
+    [
+      62001,
+      62006
+    ],
+    [
+      62101,
+      62106
+    ],
+    [
+      62201,
+      62206
+    ]
+  ],
+  "models": [
+    "q15",
+    "q30"
+  ],
+  "tasks": [
+    "massive",
+    "banking",
+    "clinc"
+  ],
+  "heads": [
+    "single",
+    "multi"
+  ],
+  "methods": [
+    "ffa",
+    "flex",
+    "rot",
+    "fedex",
+    "fedotab",
+    "fedsb",
+    "right",
+    "fedtwincast",
+    "low",
+    "shaped"
+  ],
+  "rounds": 360,
+  "design": "Use all 720 cells. For each size, task, head and method use its locked rate from the 62001-62006 seven-rate validation run. Fix the primary external comparator within size, task and head using only the same validation totals, breaking ties in the order listed above. No listening to new validation scores for rate or checkpoint selection. Cache the same frozen inputs. Vary the warm-up, participation and training random streams according to the six new seed identifiers. Keep the request split fixed. Compare all arms on identical held-out examples in each cell. Reliable downlink, protocol bytes recorded; no cap on compute. No pooling with the earlier training runs.",
+  "selection": "Maximize the previous validation hit total at rounds 336,342,348,354,360. Search 1,1/2,2,1/4,4,1/8,8 times the method nominal step. First maximum. A validated prior lock is required before evaluating any of the new seeds within each model-task.",
+  "primary": "Six paired replications. For each new training seed, first compute the accuracy difference between FTC-R4+ and the frozen external validation winner for the same head on each model and dataset. Average with equal weights over the six cells. Primary contrast is the change of this difference for multiview minus standard. The comparison includes the matching refit of the rate and potentially the change of the validation winner. It is not an isolated readout parameter intervention. Report every value, paired mean, two-sided exact sign test on nonzero differences against probability 1/2 under independent, exchangeable sign draws. No simultaneous confirmatory claims beyond this one contrast.",
+  "secondary": "Retain accuracy, macro-F1 and cross-entropy for all methods, changes versus full delivery, means over the six fixed models/tasks, averages and extrema versus the external best test mean for each cell (reselect peer within each resample), and all head effects. Conditional intervals by exhaustive paired bootstrap of the six seeds, no population claim. Never merge this cohort with either budget results or the previous seed replication.",
+  "original_files": {
+    "review_plan.json": "d2e640bf8220108f19aafb44b29b070bbb43f778c4eeb6d625277e8abde521c1",
+    "review_wide_plan.json": "9925202cfaca63bdbe672a8728186ee74259abdc460eb1417c6d52a13568b13c",
+    "review_wide.py": "c689a9904e68066e544ce29c5f688986bbff444eb3723f0403afb8b020953dbb",
+    "fresh.py": "690b3f9225a5129c0dc1d6fca3dca6f2ddaf11227ec1eb3ac6bf7cb6b9ace26e"
+  }
+}

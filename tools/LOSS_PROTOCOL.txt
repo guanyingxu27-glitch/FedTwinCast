@@ -1,0 +1,12 @@
+Protocol fixed before loss tests. Cloud validation only. The loss changes only on
+the participating clients and keeps the same frozen readout, batches, local
+steps, uplink and rate pair as the rank development sweep. The dense
+downlink screens directions before any new packet run. Compare the mean
+accuracy over rounds 336, 342, 348, 354 and 360. For each rule take the
+better of two rates separately per dataset and model, resolving exact ties
+in favor of 0.004. Choose the rule with the highest average over the six
+cells at seed 62001. Prefer the unmodified loss in a tie. Carry the same
+per-cell choices (including each control rate) to seed 62002. A further
+packet experiment requires at least 0.1 percentage point average accuracy
+gain and a decrease in average cross-entropy on both screening seeds.
+This exploratory screen is not a confirmatory result or a test set.

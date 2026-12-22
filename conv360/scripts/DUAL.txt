@@ -1,0 +1,21 @@
+Single-packet mechanism check (separate from the seven-rate experiments).
+Actual upload is exactly 1,184 bytes before the common header. No new rate,
+downlink setting, classifier, optimizer or cache update. Reliability only.
+Keep the rank-two control available to every client before transmitting.
+Candidate coding uses four signed directions, an 8-bit normalized frame,
+four half-precision scales per direction and 1,024 bytes of binary signs.
+The sign of the first nonnegative scale encodes the mode and costs no
+further bits. Compare the two decoded candidates on the current compensated
+update at the sender, using only its own gradients and error feedback.
+Send the second only on strict reduction in squared reconstruction error.
+Use three fixed alternating passes, no search. A one-step reduction on
+the same vector does not order future errors or imply better task accuracy.
+
+Evaluate all six cells and seeds at the fixed rates from the original
+shared-readout validation. Compare the average of the five validation
+checkpoints at 336 through 360 to the unchanged rank-two single-frame
+baseline. Initiate the test phase on all cells only if mean accuracy
+improves, mean validation cross entropy falls and no fewer than four of
+the six cells have a nonnegative accuracy difference. Publish the
+validation result irrespective of this gate. Outcomes are exploratory
+since the baseline test aggregate was known when designing this variant.

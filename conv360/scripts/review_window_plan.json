@@ -1,0 +1,49 @@
+{
+  "name": "Deadline, eligibility, and terminal accuracy",
+  "type": "exploratory extension to previous endpoints, not a new test split",
+  "stage": "fixed-target cellular replay, baseline cache; decision at version 24; feedback switch requested after 12",
+  "models": [
+    "q15",
+    "q30"
+  ],
+  "tasks": [
+    "massive",
+    "banking",
+    "clinc"
+  ],
+  "seeds": [
+    62001,
+    62002,
+    62003,
+    62004,
+    62005,
+    62006
+  ],
+  "links": 6,
+  "windows": [
+    20,
+    25,
+    30,
+    40,
+    50
+  ],
+  "match": [
+    25,
+    30,
+    40
+  ],
+  "selection": "same trace start, same target, same model; recompute prior using only first segment separately for each deadline; no best-window selection",
+  "methods": [
+    "baseline",
+    "mean",
+    "full",
+    "singleton",
+    "fedtwincast",
+    "local_projection"
+  ],
+  "outcomes": "Compared with baseline classify strict decrease, increase, loss of one point, worst-client, lower decile, macro F1 and parameter improvement counts. Also compare same-window local projection and grouped gains. Use all links and seeds, report test-shard granularity. Accounts include wireless datagrams, feedback, and old-history bytes. No channel probability inferred.",
+  "phase": "original methodology+paired controls+2 deadlines; 25/30/40 v24 entries must agree with held-out archive",
+  "paired_unit": "model, task, link, allocation, seed, terminal; inference at original seed and target",
+  "aggregate": "equally weight settings within each training seed; percentile intervals resample six paired seeds, preserving trace and task identities. Post-hoc descriptive comparisons.",
+  "boundary": "The last version suffices, as the work copy is discarded. No counterfactual change to training targets. Different deadlines change priors, masks, caches, broadcasts and gains jointly."
+}

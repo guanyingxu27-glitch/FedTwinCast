@@ -1,0 +1,28 @@
+Budget robustness test for competitor transport. Follows the original cap study.
+Do not reinterpret this additional experiment as part of a published algorithm.
+Match the shared-head input, models, six seeds, prefix, LR grid, optimizer
+and client count. Match FTC-R4's 360-round aggregate byte limit, charging
+the unaltered full-precision initialization once. Use actual serialized
+FP16 differences for FFA-LoRA, FlexLoRA, FedRot-LoRA, FedEx-LoRA and FedOTAB
+and Q4 differences with an FP16 absolute-maximum scale per 64 coefficients
+for all six, including Fed-SB. The prior FP16 Fed-SB absolute-weight study
+remains in the comparison. Choose one rate per model/task/method/format by
+maximum total number correct in the final feasible validation pass over the
+six seeds, taking the earlier rate in the fixed list for an exact tie.
+Reproduce validation hashes at the locked rate before evaluating on test.
+No labels, instance features or auxiliary vectors cross the link.
+Do not compress one direction and charge for another. Encode differences
+relative to the previous common decoded state on each link. For FedEx, relay
+the eight received pairs as one broadcast, with no requantization. For
+FedOTAB the sender and the receiver use the same decoded pair after upload.
+Each subsequent personalized update overwrites only its selected factor.
+Deliver the final eight pairs as one broadcast relative to the common
+initialization, with the same transport precision, to enable inference by
+all clients. Sequence, factor flag and addressing use the charged header.
+After the final round no further individualized update is sent. Count only
+complete rounds. Record the cost of the alternative schedule that would
+complete one more round, including its final delivery. For long SB runs,
+generate further participant and sample blocks with the original RNG.
+Report every condition, including adverse differences, plus a conservative
+comparison against the highest test mean across transport options for each
+data set, size and metric. No post hoc selection of a focal variant.

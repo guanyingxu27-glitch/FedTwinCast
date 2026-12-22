@@ -1,0 +1,57 @@
+{
+  "version": "FTC-20261222-conditional-tests-v1",
+  "type": "Post-review diagnostic study. No independent confirmation or replacement of earlier tables. No validation/testing changes.",
+  "size": [
+    "q15",
+    "q30"
+  ],
+  "tasks": [
+    "massive",
+    "clinc",
+    "banking"
+  ],
+  "seeds": [
+    62001,
+    62002,
+    62003,
+    62004,
+    62005,
+    62006
+  ],
+  "rounds": 360,
+  "heads": [
+    "single",
+    "multi"
+  ],
+  "methods": [
+    "ffa",
+    "flex",
+    "rot",
+    "fedex",
+    "fedotab",
+    "fedsb",
+    "right",
+    "fedtwincast",
+    "low",
+    "shaped"
+  ],
+  "panel": "Fit two heads for all 10 methods incl six comparators. Match within-method update parameters across heads. Common fixed rate 0.004 for all 4 within-family choices. No testing-based reselection. Rate-fixed effects reported separately from tuned scores.",
+  "fixed": {
+    "ffa": 0.002,
+    "flex": 0.001,
+    "rot": 0.001,
+    "fedex": 0.001,
+    "fedotab": 0.0001,
+    "fedsb": 0.008,
+    "right": 0.004,
+    "fedtwincast": 0.004,
+    "low": 0.004,
+    "shaped": 0.004
+  },
+  "selection": "Reproduce existing multi-view validation locks. For FTC-R4 use main FTC rate, FTC-R4+ soft1 except q30 banking soft0. Run the six external methods and all variants also on single with the same rates for transfer sensitivity only. This sensitivity favors the tuned multi-view setting. No validation on holdout.",
+  "timing": "Serialize multi-view selected settings on one TMC worker, all six seeds, rotate order. Report both round-only (including training, aggregation, packing and logical delivery, online instrumentation and CUDA barriers) and all elapsed incl. evaluation and setup after frozen feature/descriptor loading. File archival time, feature extraction, process startup and simulated or physical link propagation excluded. No extrapolation to devices.",
+  "stress": "Q30 MASSIVE, FTC and complete B under both heads with fixed rate .002 .004 .008 on matched seeds. Inspect first 60 and final; no modification to chosen method.",
+  "clients": "Fixed-target t=24 primary, t=16 secondary and t=8 pre-change. Per-device test packets paired within model/task/training seed/profile/deadline/version. Equal device weighting. F1 macro over labels with support on the device; report all-class variant separately. Worst one, exact lower 10% weighted empirical mean (fractional boundary) and fixed baseline tail. Primary threshold strict decline (epsilon=0); sensitivity 0.5 and 1 percentage point. Six-seed uncertainty conditional on available panels. Separate access traces. Accuracy harm not equated with parameter increase.",
+  "cost": "Separate one-ACK feasibility, cumulative communication, historical peak, processing time and charged wire budget. No radio wall-clock implied. Equal total budget charged through recorded checkpoints with no interpolation. Threshold metrics 90% and 95% of full-reference accuracy at 360 rounds (offline reference, include initial checkpoint, report missing thresholds as censored); also report thresholds 80/95/90 for MASSIVE/CLINC150/BANKING77. Independent of training decisions.",
+  "theory": "Check packet-mask sign and step brackets against the dense decoder by model/empirical channel condition, compare causal prefix DP vs encoder beyond the three illustrative requests. Measure stress kernels N=12,24,48,96 and K=4,8,10,12,16, capacities 64/96/128/192/256 B; use measured deadlines separately from synthetic loss 0/5/10/20/30%. Nonstandard packet counts are computation stress and are not claimed as wire-format tests."
+}

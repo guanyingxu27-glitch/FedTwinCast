@@ -1,0 +1,45 @@
+{
+  "id": "post-review/receiver-cpu/v1",
+  "targets": [
+    "q15",
+    "q30"
+  ],
+  "tasks": [
+    "massive",
+    "clinc",
+    "banking"
+  ],
+  "seeds": [
+    62001,
+    62002,
+    62003,
+    62004,
+    62005,
+    62006
+  ],
+  "profiles": [
+    1,
+    4,
+    7,
+    10,
+    13,
+    16
+  ],
+  "release": 24,
+  "deadline_ms": 30,
+  "methods": [
+    "baseline",
+    "local_projection",
+    "fedtwincast"
+  ],
+  "implementations": [
+    "reference",
+    "shared"
+  ],
+  "warmup": 1,
+  "repeat": 3,
+  "unit": "one receiver with only timely datagrams, same previous state; neither vector batching across receivers nor server history/candidate selection in the timed path",
+  "time": "warm wall time on one pinned logical CPU, after all CUDA workers have exited. One excluded warm-up per arm and input before three permuted matched repeats. Median of repeats per arm and input. CPU work includes format parsing, original cache X,V,r refresh and work copy if applicable. Excludes network, creation of input arrays, common inverse block transform, task inference and training. No device or energy claim.",
+  "scope": "Existing v24 CellReplay radio and data. Sparse unmodified reference routines plus common one-pass record parser for all methods. Floating tolerance for validating scalar-vs-batched receiver output only, not a safety test. Report maximum deviations, include all-loss and all-receive.",
+  "order_seed": 57219
+}

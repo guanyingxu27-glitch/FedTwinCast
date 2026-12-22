@@ -1,0 +1,10 @@
+Upload traffic diagnostic, validation only. Keep the six previously fixed random seeds,
+the two models, the three tasks and the dense downlink. Do not tune the readout or
+learning rate. Fix 0.004, the common rate used in the attribution contrasts.
+Compare (rank,bits) in {(2,1),(2,2),(4,1),(4,2),(5,2)} in every cell. All retain
+the complete local quantization residual. Reuse c0 for (4,2) only after checking
+the minibatch schedule, targets, update length and implementation hashes. The
+smaller and larger formats do not replace the already frozen 2,560-byte format.
+Measure over the last five validation checkpoints and expose the actual numbers
+of framed upload bytes. This analysis tests sensitivity to the traffic allocation.
+It makes no claim about packetized downlink inference or held-out performance.

@@ -1,0 +1,15 @@
+Fixed factorial diagnostic (reliable delivery).
+Do not choose a winner from the additional cells or use test predictions for optimization.
+The goal is to isolate three changes in a paired design: original optimizer vs the
+locked filtered update with anchor, full client deltas vs the rank-four two-packet
+residual channel, full server B vs the ten-packet broadcast. The two fully compressed
+cells are previous packetshape records, which motivated this diagnostic. Their matched
+learning rate is fixed for ALL eight cells (.004 for 3B on BANKING77 and .012 otherwise).
+Orders, held examples, initial state, classification head and schedule are common.
+Every complete pairing uses identical first-round upstream bytes for a given upload
+format and exactly the same first-round target for the same optimizer/upload combination.
+Use six seeds across six backbone-task combinations. Report all eight final cells,
+costs and matched one-factor effects at fixed levels of the two other factors.
+Compute counts on identical requests and seeds and two-way paired bootstrap intervals.
+This is attribution on the existing splits. It does not independently replicate test
+accuracy and is not used to reset the primary choice of validation rates.

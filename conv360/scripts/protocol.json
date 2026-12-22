@@ -1,0 +1,47 @@
+{
+  "revision": "20261221-study-1",
+  "training": "reliable broadcast; 24 logical receivers sampling 8 per round without replacement in each 3-round block; frozen backbone of 1.5B/3B and same head, LoRA positions & task splits as 24-round benchmark; preserve rounds 1-24 exactly at same initial rate; extend active schedule and batches in 24-round blocks; first 12 ACKs, switch at 13, gain protection from 14 throughout.",
+  "models": [
+    "q15",
+    "q30"
+  ],
+  "tasks": [
+    "massive",
+    "clinc",
+    "banking"
+  ],
+  "methods": [
+    "right",
+    "fedtwincast",
+    "avg",
+    "ffa",
+    "flex",
+    "rot",
+    "fedex",
+    "fedotab",
+    "fedsb"
+  ],
+  "seeds": [
+    62001,
+    62002,
+    62003,
+    62004,
+    62005,
+    62006
+  ],
+  "multipliers": [
+    1,
+    0.5,
+    2,
+    0.25,
+    4,
+    8,
+    16
+  ],
+  "nominal": 360,
+  "grid": "equal seven initial rates per method, paired on 6 seeds. Use original base rates; hold original multipliers through round 24 then common cosine decay to 2% by round 240; thereafter maintain this nonzero learning rate. Right/fedtwincast schedule applies to server optimizer, for local AdamW methods to client optimizer. For FedOTAB keep existing alternate-side ratio. Locked by best mean validation accuracy averaged over last five 6-round checkpoints at nominal horizon and six seeds, ties by original multiplier order. No test metric used. Additional rounds allowed if stability not reached, by paired blocks of 60 with same locks.",
+  "control": "Constant-lr continuation for all 9, 6 seeds. Use previously locked 7-rate validation choice on each model/task at 24. Frozen for entire continuation, no new tuning. Distinguish this control from long-budget tuning and decayed schedule.",
+  "metrics": "Round 0,1,3,6,9,12,15,18,21,24 then every 6 through nominal 360. For each seed validation cross-entropy, accuracy and macro F1; selected paths also held-out predictions, accuracy and F1 and pooled training CE. FedOTAB treats evaluation as stopping after this round (complete aggregate delivered); use personalized continuation if training further, charge terminal send only at each hypothetical stop, never as a prefix after stopping.",
+  "stability": "At least 120 rounds. At checkpoints divisible by 6, take 3 adjacent 30-round windows of 5 evaluations each over the six seed mean validation metrics. Require range of the three mean accuracy values <=0.20 percentage points and range of cross-entropy <=2% of mean cross-entropy. Entry time is the earliest such checkpoint with every subsequent six-round checkpoint satisfying both up to the reported horizon. Report right censoring explicitly. For the main comparison continue entire paired cohort if needed. Test labels do not affect rate, horizon, or attainment. Report mean of final five observations and endpoint separately. No extrapolation. This is empirical late-stage stability, not mathematical convergence.",
+  "uncertainty": "Compute paired differences by common seed; whole-seed bootstrap (5000 draws) and exact paired enumeration if desired. Same-round, overlapping byte budget and threshold comparisons separate. Show signed advantages and disadvantages. Do not smooth test data."
+}

@@ -1,0 +1,35 @@
+{
+  "id": "post-review/feedback-counterfactual/v1",
+  "purpose": "Attribute the reliable-link score to using the working gain rather than the shared training trajectory. Measure the alternative use of the omitted feedback bytes. This is a post-review ablation of the original six seeds, not a new test split or a claim of per-client accuracy safety.",
+  "models": [
+    "q15",
+    "q30"
+  ],
+  "tasks": [
+    "massive",
+    "banking",
+    "clinc"
+  ],
+  "methods": [
+    "fedtwincast",
+    "low",
+    "shaped"
+  ],
+  "seeds": [
+    62001,
+    62002,
+    62003,
+    62004,
+    62005,
+    62006
+  ],
+  "base_rounds": 360,
+  "head": "multi",
+  "rate": "exact parent validation locks",
+  "down": "reliable broadcast of 10 packets for 24 clients, original packet policy unchanged",
+  "pair": "For the first 360 steps execute an open-loop original-gain sender/decoder independent of the feedback sender, compare the full persistent state of all 24 clients at every step, and share only the verified common training path. Compare terminal decisions at frozen states and samples. Both arms pay for identical initialization including calibration metadata, downlink and uploads; remove only the charged feedback of the reference protocol. Count the common all-received test set once per run; do not treat identical receivers as replications.",
+  "extra": "Without feedback spend residual bytes on the maximum number of affordable whole additional rounds. Use a continued participation RNG stream with fixed data ownership and 2 percent learning-rate floor after t=240. Keep the same readout, steps and optimizer, without warm restart or re-selection. Full uplink allows zero extra rounds, compressed upload allows twelve. The continuation endpoint is a cost opportunity check, not a paired protection claim between different targets.",
+  "inference": "Report accuracy, F1, CE at every original checkpoint and the no-feedback endpoint. Paired seed bootstrap at matched rounds and matched cap separately. No binding applications to unreliable links; all-one masks are necessary for the extra-round control.",
+  "parent_protocol": "d2e640bf8220",
+  "training_module": "6a5e63d9eb3d"
+}

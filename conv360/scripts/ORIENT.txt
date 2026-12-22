@@ -1,0 +1,39 @@
+Exploratory orientation control. 2026-12-22 (Asia/Shanghai).
+The preceding reliable studies stay locked. This diagnostic was proposed
+after the 3B / BANKING77 comparison was observed. Reuse no 621xx input.
+No new test pass on either existing cohort is authorized by this protocol.
+Use the initialization split only to build the preconditioner. No fifth
+view, data message or class labels from the client are added. Local
+training, rank-four upload, residual, decay and readout are unchanged.
+With a fixed head, inverse square-root scaling using the raw second
+moment of pooled features may attenuate between-class directions.
+Separate two independent choices. T uses the raw second moment and W
+uses pooled within-class variations, each rescaled to mean eigenvalue
+one. Identity on the left is 0. Factor 1 on the left applies the same
+spectral filter to the second moment of class query codes, with a uniform
+weight per class. On either active side use the (1+4u)^(-1/2) response,
+RMS normalized. Right padding passes unchanged. Inner step sizes 0,1,2
+denote server steps .004, .008, .012. Fixed pull .004 times relative LR.
+
+Screen on initialization, local train, validation only. Seeds 62001--2,
+all six model-task pairs, same batches, rank-four uploads and the exact
+server target carried forward each round as a low-cost screening proxy.
+Use the last five scheduled validation observations (336:6:360). Report
+all 12 choices on every cell. Reference is T00 for 3B BANKING77, T02
+elsewhere, corresponding to the previous two-packet optimizer. Select
+one common code and one common step (no per-cell selection). Maximize
+the mean paired accuracy improvement over the reference plus one third
+of the worst cell improvement. Break ties by lower mean cross-entropy
+and then lexicographically. Rank may include the pure learning-rate
+control, which is not a new algorithm.
+
+If the chosen common setting has positive average validation improvement,
+retrain just that setting with full ten-packet delivery and residual
+feedback on the validation splits of 62003--6. Compare within seed against
+the stored packetshape validation traces. If the mean increase is at
+least 0.05 percentage points, at least four cells have nonnegative
+accuracy differences, no cell loses more than 0.25 points, and mean
+cross-entropy increases by at most .005, allow a new independent seed
+protocol for future confirmation. Otherwise stop this branch at validation.
+This diagnostic cannot alter previous releases or be counted as evidence
+for an out-of-sample gain. Report all failures.
