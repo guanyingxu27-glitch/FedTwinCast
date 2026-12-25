@@ -1,6 +1,3 @@
-"""Controlled FedEx-LoRA, FedOTAB, Fed-SB, FFA-LoRA, factor averaging, FlexLoRA and FedRot-LoRA under a common last-layer QKV fine-tuning task.
-The final role is evaluated only after the per-dataset validation sweep is locked.
-"""
 from reliable import *
 import scipy.linalg
 from dataclasses import dataclass
@@ -46,7 +43,6 @@ class Held:
   val=np.arange(m*24).reshape(m,24).T<n
   ordering=np.resize(rng.permutation(n),m*24).reshape(m,24).T
   self.back=np.flatnonzero(val.ravel())[np.argsort(ordering[val])]
-  # Keep all clients in each batch, one padded tail removed before measuring.
   for start in range(0,m,16):
    self.ctxs.append(d.context(ids[ordering[:,start:start+16].ravel()]))
   ref=torch.cat([c['y'].view(24,-1) for c in self.ctxs],1).flatten()
@@ -80,7 +76,6 @@ def subspace(d,seed,config):
  m=b.load(path);assert np.all(d.meta[m['ids'],1]==0)
  return gpu32(m['U']),gpu32(m['V'])
 def individual_otab(A,B,G):
- # Two Frobenius projections in FP64, select the lower residual per terminal.
  ad=A.double();bd=B.double();target=G.double()
  la=ad.transpose(1,2);rb=bd.transpose(1,2)
  aa=la@ad;bb=bd@rb
@@ -94,8 +89,6 @@ def individual_otab(A,B,G):
  b=torch.where(fixB[:,None,None],B,ta.float())
  return a,b,int(fixB.sum()),float(torch.minimum(loss_a,loss_b).mean())
 def flex_retract(ai,bi):
- # W=mean(A_i B_i). Reduce its SVD to a 256x256 core. Each client
- # contributes the same number of training examples. s=1, rank=32.
  mat=take(ai).astype('f8').transpose(1,0,2).reshape(1536,256)
  bat=take(bi).astype('f8').reshape(256,2048).T
  q,r=scipy.linalg.qr(mat,mode='economic',check_finite=True)
@@ -108,11 +101,9 @@ def flex_retract(ai,bi):
  assert np.max(abs(out.T@out-np.eye(32)))<1.e-9
  return gpu32(out),gpu32(v),[float(tail),float(err),float(np.linalg.norm(s))]
 def procrustes(ai,bi,a,b,t):
- # Our factors store the transposes of the left-acting LoRA convention.
  at,bt=ai.double(),bi.double()
  l,r=(at,a.double()) if t%2 else (bt.mT,b.double().T)
  cross=l.mT@r
- # SVD in FP64; enforce SO(r) including the reflection case.
  u,s,vh=np.linalg.svd(take(cross),full_matrices=False)
  u[:,:,-1]*=np.sign(np.linalg.det(u@vh))[:,None]
  z=torch.tensor(u@vh,dtype=torch.float64,device=ai.device)
@@ -136,7 +127,6 @@ def fitted_path(config,d,dev,seed,meth,opt,test=False):
  anchor=d.context(np.flatnonzero(d.meta[:,1]==0)[:32])
  with torch.no_grad():original=logits(d,anchor,A,B,head)
  if meth=='ffa':
-  # Fold the common, initialized adapter into the frozen base, start the new factor at zero.
   pin=(A,B)
   a=gpu32(np.random.default_rng(202601+seed).uniform(-1536**-.5,1536**-.5,size=(1536,32)))
   b0=torch.zeros_like(B)
@@ -186,8 +176,6 @@ def fitted_path(config,d,dev,seed,meth,opt,test=False):
    ai,bi=adam_local(d,head,items,a.repeat(8,1,1),b0.repeat(8,1,1),lr,base=(residual,))
    a=ai.mean(0);b0=bi.mean(0)
    merged=(ai@bi).mean(0)
-   # A common broadcast contains ALL transmitted pairs, so recipients can reconstruct
-   # the mean factors and accumulated exact residual, without a dense residual transfer.
    adjustment=merged-a@b0
    residual=residual+adjustment
    diag.append([float(adjustment.norm()),float((adjustment+a@b0-merged).abs().max())])
@@ -195,7 +183,6 @@ def fitted_path(config,d,dev,seed,meth,opt,test=False):
    up=[SZ_AB]*8;down=[SZ_AB*8]
    sign.append(hashfields(take(a),take(b0),take(residual)))
   else:
-   # First round full. Starting at round 2, freeze B first, then alternate.
    flags=(1,1) if t==1 else ((1,0) if t%2==0 else (0,1))
    ai,bi=adam_local(d,head,items,La[ix],Lb[ix],lr*(10 if flags==(1,0) else 1),flags)
    if flags[0]==0:assert torch.equal(ai,La[ix])
@@ -209,8 +196,6 @@ def fitted_path(config,d,dev,seed,meth,opt,test=False):
     down=[SZ_A]*count+[SZ_B]*(24-count)
     test_state=(La,Lb,None)
    else:
-    # Final global aggregation as in FedOTAB, count one transmission
-    # of all eight factor pairs needed to reconstruct the exact aggregate.
     test_state=(A,torch.zeros_like(B),(G,))
     down=[8*SZ_AB]
    sign.append(hasher(take(G)))

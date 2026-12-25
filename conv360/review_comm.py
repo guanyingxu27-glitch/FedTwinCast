@@ -1,4 +1,3 @@
-"""Service ledger and boundary statistics. No new task scoring or fitted parameters."""
 from review_clients import A,Z,R,save,digest
 from dataclasses import dataclass
 import os,numpy as np,pandas as pd,zipfile,json,io,tarfile,csv
@@ -41,7 +40,6 @@ def audit():
  assert a.query("n==96 and cap<120").feasible.eq(0).all()
  ok=a.query('feasible==1')
  assert (ok.paid==ok.dp).all() and ok.peak.le(ok.cap).all() and (ok['tail']+ok.plain==ok.ack_payload).all()
- # Original data: exact per-instance recheck of 1035 overlaps with earlier offline DP and the byte ledger.
  old=pd.read_csv(R/'evidence/analysis/feedback_all.csv').query('n==24')
  sub=a.query("n==24 and family=='gnb' and cap<=128")
  z=sub.merge(old,left_on=['panel','tau','cap'],right_on=['profile','tau','cap'],validate='one_to_one')
@@ -51,7 +49,6 @@ def audit():
  dp=pd.read_csv(Z/'results/analysis/prepayment_dp.csv')
  z=sub.merge(dp,left_on=['panel','tau','cap'],right_on=['link','round','capacity'],validate='one_to_one')
  assert len(z)==1035 and z.exact_min.eq(z.dp).all()
- # CellReplay: the recorded cost in Table 4 corresponds to the twelfth request (13th ACK).
  ctl=pd.read_csv(R/'evidence/analysis/cell_profiles.csv').query("task=='massive' and method=='fedtwincast'")
  for r in ctl.itertuples():
   p=a[(a.family==f'cell{r.deadline}')&(a.tau==12)&(a.panel==r.profile//3)]
@@ -134,8 +131,6 @@ def service(data,time):
     base=(data.base[j].astype('f')+ratio*(data.base[j+1]-data.base[j]).astype('f')).astype('i8')
     extra=data.release[j]
     d=base[...,None]+extra
-    # A missing suffix would require the heavy-queue branch. Declare unserved
-    # beyond the measured light train, log bounds, and verify held-out coverage.
     return np.where(extra<0,10**6,d),j
 
 def opportunities():
@@ -151,7 +146,6 @@ def opportunities():
     if deadline in (25,30,40):
      old=i+[25,30,40].index(deadline)
      assert np.array_equal(full,data['turnaround'][old])
-    # The trace captures the mobile-to-edge hop only. The 24 virtual terminals use different trace windows.
     for tau in range(1,24):
      per=one[:,tau]
      rows.append(dict(panel=panel,tag=tag,deadline=deadline,tau=tau,uplink_mean=per.mean(),last_feedback=per.max(),

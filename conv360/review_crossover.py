@@ -1,9 +1,3 @@
-"""Conditional service-rate crossover for two 360-round paths.
-Use measured host/GPU time and accounted traffic. This is a sensitivity
-calculation, never an empirical network latency or throughput measurement.
-Assume transmission is serialized on one constant-rate link, all bytes
-have equal cost, and there is no additional propagation or overlap.
-"""
 import pandas as pd
 import numpy as np
 from pathlib import Path

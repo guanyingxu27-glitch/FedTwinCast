@@ -1,7 +1,3 @@
-"""Matched correctness/parameter diagnostics on archived predictions. No training.
-Use the original evaluation partition. All rates are percentage points or percentages.
-K=24 receivers are balanced test shards; their composition is not a population sample.
-"""
 from paired_links import ARMS,get
 import csv,hashlib,io,json,tarfile
 from pathlib import Path
@@ -45,7 +41,6 @@ def tail(a,s=.1):
 RULES=['baseline','mean','full','singleton','fedtwincast']
 N=24
 def client_eval(pk,y,who,prob,names,ps,dp=None,ref=None,bytes_=None):
- # pp changes use integer counts to resolve ties, including exact sensitivity thresholds.
  y=np.asarray(y,dtype=int);who=np.asarray(who,dtype=int);prob=np.asarray(prob,dtype=int)
  assert (who>=0).all() and who.max()==N-1
  k={'clinc':150,'banking':77,'massive':60}[pk['task']]
@@ -83,7 +78,7 @@ def client_eval(pk,y,who,prob,names,ps,dp=None,ref=None,bytes_=None):
  for j,m in enumerate(names):
   d=diff[j];u=down[j];df=gains[j]
   better=d<0;worse=d>0
-  if m=='complete': # Complete target is not a change of gains. Its loss is defined as zero.
+  if m=='complete':
    assert np.all(ps[j]==0)
   if m=='fedtwincast':assert not worse.any(),(pk,d.max())
   assert np.all(~u[diff[j]==0]) or m not in RULES

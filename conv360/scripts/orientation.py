@@ -1,4 +1,3 @@
-"""Do not read held-out feature caches or predictions. See ORIENT.txt."""
 import argparse,fcntl
 from shapeopt import *
 from itertools import product

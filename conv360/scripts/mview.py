@@ -1,8 +1,3 @@
-"""Optional shared, source-calibrated multiview readout, implemented for ALL FL controls.
-All learned statistics come only from the source set. No validation/test normalization.
-Uses existing Qwen last attention adapter for class-conditioned residuals. No new 
-trainable weights. Development and locked test features are physically separated.
-"""
 from devprobe import features, normal
 from train import *
 from collections import OrderedDict
@@ -20,14 +15,11 @@ def ridge(X,Y):
  L=torch.linalg.cholesky(prod+reg*torch.eye(len(prod),device='cuda'))
  Z=torch.cholesky_solve(X.T,L)
  U=Z@Y
- # Calibration-only leave-one-out predictions for scale. No dev or test averaging.
  hat=(Z.T*X).sum(1,keepdim=True)
  loo=(X@U-Y*hat)/(1.-hat).clamp_min(.001)
  st=loo.max(1).values.mean().clamp_min(.01)
  return U,st
 def basis(src,k):
- # Standardized class centroids define row codes, in the dominant 32
- # eigen-directions of their Gram matrix. Fix component signs.
  import scipy.linalg
  gram=take(src.double()@src.double().T)
  val,Q=scipy.linalg.eigh(gram)
@@ -49,8 +41,6 @@ def ensure(seed,held=False):
 def vhash(z):
  return hashfields(*(take(v) for v in z.values()))
 def fixed(code,A):
- # The same fixed class queries are passed through the effective adapter
- # in all algorithms. This is a right inverse, not a client-specific fit.
  H=A.double()
  z=(code.double()@torch.linalg.solve(H.T@H,H.T)).float()
  assert float((z@A-code).abs().max())<3.e-6
@@ -82,8 +72,6 @@ def make(seed,held=False):
    y=normal(src[r][v],mu,sd)
    readouts[v][r]=8.*(y@U+avg)/scale
    vecs[v][r]=y
- # A unit-length pooled descriptor for the tied linear residual. Right padding
- # affects only this auxiliary readout. All original QKV columns still adapt.
  phi={r:norm(sum(vecs[v][r] for v in VIEWS)) for r in roles}
  assert all(2048>=y.size(1) for y in phi.values())
  codes=basis(norm(((Y-avg).T@phi[0])/num[:,None]),len(num))

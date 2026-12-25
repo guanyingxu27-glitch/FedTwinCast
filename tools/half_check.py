@@ -1,4 +1,3 @@
-"""Independent end-to-end audit of the half-precision Fed-SB control."""
 from verify import *
 from paired_accuracy import mixed
 def check(root,out,phase,models=MODELS,tasks=TASKS):

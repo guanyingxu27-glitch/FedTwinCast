@@ -1,4 +1,3 @@
-"""Audit the feedback fork by matching every saved round digest to the locked 360-round experiment."""
 from review_inventory import *
 from review_measures import J, intervals, dsummary, rowCI, multiple
 import sys
@@ -94,7 +93,6 @@ def study(sizes,strict):
  for start,u in [('by_task',['method','model','task']),('pooled',['method'])]:
   dd=out.assign(down=out.diff_acc<0,up=out.diff_acc>0).groupby(u).agg(events=('n','size'),n=('n','sum'),fix=('fix','sum'),loss=('loss','sum'),changed=('argmax','sum'),worse=('down','sum'),better=('up','sum'),acc=('diff_acc','mean'),f1=('diff_f1','mean'),ce=('diff_ce','mean')).reset_index()
   save(dd,'noack_'+start)
- # One operating state per version on this reliable downlink. Do not count identical endpoints 24 times.
  z=pd.DataFrame(gaps)
  assert len(z)==108*360 and np.all(z.baseline>=z.working) and (z.baseline>0).all()
  assert np.array_equal(z.baseline>z.working,z.t>=14)

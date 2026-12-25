@@ -1,6 +1,3 @@
-"""Normalize against the original decoder on the exact same link, release and state.
-Two ledgers: fixed deployments and iterated model updates, never mixed or extrapolated.
-"""
 from review_tails import *
 from review_comm import pooled,p95
 def service():
@@ -40,7 +37,6 @@ def service():
  save(book,'cell_ledger')
  budgets=book.drop(columns='link').agg(['mean','min','max']).T.rename_axis('measure').reset_index()
  save(budgets,'cell_ledger_summary')
- # The apparent advantage over raw round-wise bitmaps is not a benefit of prepayment in these six releases.
  out=frames.query("n==24 and cap==128").copy()
  out['sum_feedback_B']=out.cum_feedback
  out['save_B']=out.raw_wire*24-out.cum_feedback

@@ -1,5 +1,3 @@
-"""Paired schedule sensitivity for the switch event only, using the same recorded path.
-One estimate per frozen input and ordering. All samples retained. No claims about physical RTT."""
 from review_comm import *
 from itertools import product
 def experiment():

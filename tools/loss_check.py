@@ -1,4 +1,3 @@
-"""Inspect the registered two-stage screen. No training, no evaluation split."""
 import numpy as np, math, hashlib, json, csv, argparse, itertools
 from pathlib import Path
 def sha(q):

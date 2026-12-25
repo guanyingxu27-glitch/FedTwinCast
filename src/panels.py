@@ -1,6 +1,3 @@
-"""Fixed-target panels. The radio returns a bit vector only after serialization.
-Scalar rows use the paper's sign: loss(working) minus loss(original).
-"""
 from rules import *
 import resource
 def nonzero(x):return np.any(x,axis=(-3,-2,-1))
@@ -63,7 +60,6 @@ def panel(job):
   before=state
   sr=state[0]+RHO*state[1]
   if t>=14:
-   # Here inputs consist of only the confirmation at 13 and later reported bitmaps, through t-1.
    observed=np.stack(inputs,axis=1)
    replay=reverse(history,observed,raw,C)
    p,inv,ix=replay
@@ -79,7 +75,6 @@ def panel(job):
    fit=np.zeros((12,41,2),'u1');fit[d.labels]=d.edit;opts.append(fit)
    rays.append(d.rays.copy())
    merit=np.zeros((5,12),'f8');merit[:,d.labels]=d.scores;prices.append(merit)
-   # Commit all five decisions before unsealing the actual bitmap.
    options=[serial(plan,t,frames,d,j) for j in range(len(RULES))]
    serialized=time.perf_counter()
    wirehash.append([hashlib.sha256(b''.join(o[2])).hexdigest() for o in options])
@@ -92,7 +87,6 @@ def panel(job):
    assert np.array_equal(mask,recovered[:,t-1])
    if t==13:inputs=list(recovered.transpose(1,0,2))
   else:inputs.append(mask)
-  # Independent forward full-space reconstruction from the unmodified baseline wire.
   state=raw.forward(before,mask)
   oldrx=received
   received=run_states(frames,t,oldrx,mask,True)
@@ -103,7 +97,6 @@ def panel(job):
   if t<=13:
    fork=received
    continue
-  # A single deliberate write-back per receiver. Later releases use the original gain.
   pred_bias=wb(fork[0]+RHO*fork[1]-oldrx[0]-RHO*oldrx[1],w)
   fork=run_states(frames,t,fork,mask,True)
   effect=wb(fork[0]-C,w)-loss
@@ -112,8 +105,6 @@ def panel(job):
   for scheme,(old,new,wire,selected,on,bounds) in enumerate(options):
    byclient=d.k[inv]
    bycode=selected[byclient]
-   # All reconstructions arrive through the real unpackers. The old branch is the
-   # only writer. Cross-check the stored X,V,r arrays against the independent baseline.
    if scheme in (0,4):
     actual=run_states(old,t,oldrx,mask,True)
     for part,(left,right) in enumerate(zip(actual,received)):
@@ -138,7 +129,6 @@ def panel(job):
     fork[0][switched]=work[switched];tainted|=switched
    valid=(d.codes[scheme]>0)
    admitted=valid&on
-   # Unsafe options marked by an exhaustive conditional witness before they met a real channel.
    danger=np.zeros(len(d.labels),'f8');worst=np.zeros(len(d.labels),'i4')
    for k,sel in enumerate(selected):
     if sel:

@@ -1,4 +1,3 @@
-"""Verify Linux staged constants and the exact audit fixture. This stage does not train a model."""
 import sys,os,json,importlib,hashlib
 from pathlib import Path
 import numpy as np

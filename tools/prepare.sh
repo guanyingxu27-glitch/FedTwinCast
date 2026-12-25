@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Usage: bash tools/prepare.sh /abs/work q15 massive 62001 62002
 set -euo pipefail
 if (( $# < 4 )); then echo 'WORK SIZE TASK SEED [SEED ...]' >&2; exit 2; fi
 dir="$(cd "$(dirname "$0")" && pwd)"
@@ -12,7 +11,6 @@ cd "$work"
 source conv360/scripts/env.sh
 export TMC_TASK="$task"
 if [[ ! -f conv360/aux/libinterval.so ]]; then bash conv360/scripts/build_iv.sh; fi
-# Data splits use the common Qwen2.5 tokenizer.
 export PYTHONPATH="$PWD/src"
 if [[ "$task" == massive ]]; then python src/prepare_massive.py; fi
 if [[ ! -s tasks/"$task"/intent.json ]]; then python src/train_task.py "$task" data; fi

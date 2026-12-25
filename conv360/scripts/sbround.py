@@ -1,6 +1,3 @@
-"""Reproduce the validation argmax discrepancy of independent batched inference.
-Pure numerical diagnostic: same exact server checkpoint, different matrix shapes.
-"""
 from sbwire import *
 if __name__=='__main__':
  assert SZ=='q30' and TASK=='massive'

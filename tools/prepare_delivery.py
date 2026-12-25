@@ -1,8 +1,3 @@
-"""Reconstruct held-out gNB and cellular schedules with original decoder inputs.
-Run after tools/stage.py. Uses only NumPy and Python's standard library.
-Pass a separate original CellReplay measurement archive (see ATTRIBUTION.md).
-No corpus, service credentials, or GPU is used for this step.
-"""
 import argparse,hashlib,sys,json,zipfile
 from pathlib import Path
 import numpy as np

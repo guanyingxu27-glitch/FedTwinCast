@@ -1,6 +1,3 @@
-"""Seven-rate equal-opportunity sensitivity. Compute both the fixed validation leader gap
-and the gap to the best external test mean. Bootstrap is conditional on all development locks.
-"""
 from review_wide_seal import *
 from review_measures import multiple,dsummary,bootmax,rowCI,metrics,early
 def verify(q,t):

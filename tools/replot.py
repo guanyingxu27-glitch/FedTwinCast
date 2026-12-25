@@ -1,4 +1,3 @@
-"""Regenerate all post-review plates in a fresh directory from long-form CSVs."""
 from pathlib import Path
 import argparse,os,sys,shutil,subprocess
 p=argparse.ArgumentParser()

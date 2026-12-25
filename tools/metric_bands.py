@@ -1,11 +1,3 @@
-"""Paired uncertainty and recurring errors for all locked comparisons.
-
-Read only after the base checkers finish. Label-wise error counts give
-macro F1 in each bootstrap sample. Accuracy and F1 are percentage points.
-Positive always favors the compressor. CE is comparator minus compressor.
-No loss per request is available for the earlier (240-round) checkpoint,
-so only seed-level intervals are reported for CE there.
-"""
 from pathlib import Path
 import argparse, itertools
 from strict_wins import data, save, closest, CELLS, NAMES
@@ -71,7 +63,6 @@ def reads(key,paths,table,groups):
     return names,y,p,(-np.asarray(losses) if mode!='tight' else None),stats,group
 
 def compressed(q,y,k):
-    # rows are method by seed by class. Only incorrect requests add events.
     ix,id_req=np.where(q!=y[None,:])
     one=np.ones(len(ix),'f8')
     def make(l):
@@ -116,7 +107,6 @@ def joint(pred,y,loss,k):
 
 def bounds(q):
     lo,hi=np.percentile(q,[2.5,97.5])
-    # Report Bonferroni for 6 settings x 3 end points within one cohort and rule.
     blo,bhi=np.percentile(q,[2.5/18,100-2.5/18])
     return dict(lower=lo,upper=hi,adj_lower=blo,adj_upper=bhi)
 

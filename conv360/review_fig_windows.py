@@ -1,4 +1,3 @@
-"""Matched 20--50 ms study. Strict comparisons are relative to the original at the same deadline."""
 from review_figures import *
 times=[20,25,30,40,50]
 def deadlines():

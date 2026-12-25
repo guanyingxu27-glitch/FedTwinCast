@@ -1,4 +1,3 @@
-"""FedTwinCast storage and original gain generator. Existing forecast policy."""
 import os,sys,math,struct,zlib,functools,time
 from pathlib import Path
 from dataclasses import dataclass,replace
@@ -15,14 +14,13 @@ def sym(M):return (M+M.swapaxes(-1,-2))*.5
 def index(m):return (m*np.arange(1,m.shape[-1]+1)).max(-1)
 def state(task,seed):return (load(O/f'intent_a_{seed}.npz'),)
 
-# ----- R190/blocks.py -----
 GROUPS=8;COL=V//GROUPS;RPP=6
 @dataclass(frozen=True)
 class Config:
-    model:str='moment'     # moment, mean, hybrid, carry, latest, anchor, age4
-    metric:str='weighted'  # weighted, gram, act, raw, root
-    link:str='markov'     # iid, markov, sync, histogram
-    alloc:str='match'     # match, sort, rotation
+    model:str='moment'
+    metric:str='weighted'
+    link:str='markov'
+    alloc:str='match'
     beta:str='auto'
     mix:bool=True
     decay:float=.75
@@ -65,7 +63,7 @@ def model(task,seed,metric='weighted',z=None):
         mat=np.broadcast_to(center,row.shape)
     else:raise KeyError(metric)
     L=np.linalg.cholesky(mat+.001*scale*np.eye(RANK)/RANK).swapaxes(1,2)
-    L=L.astype('f8') # no FP32 Cholesky rounding
+    L=L.astype('f8')
     if metric=='raw':L[:]=np.eye(RANK)
     offset=z['B'][0].astype('f8')
     b=(z['B'].astype('f8')-offset)[...,order]
@@ -84,16 +82,12 @@ def quant_dir(U):
     q=raw.astype('f8');q/=np.linalg.norm(q,axis=-2,keepdims=True)
     return raw,q
 
-# ----- R190/blocks.py -----
 def crossrow(D,A):
-    # D[b,g,i,d] times A[s,g,i,d] by independent block and row.
     return np.einsum('bgid,sgid->bgis',D,A,optimize=False)
 def energies(q,W):
     return np.einsum('gri,sgri->gis',q,W@q)
 
-# ----- R190/blocks.py -----
 def choose(score,allocation,rpp):
-    # score[beta,g,i,h], assignment capacity per datagram = rpp.
     n,g,r,H=score.shape
     sizes=np.broadcast_to(np.asarray(rpp,dtype='i4'),H)
     assert min(sizes)>0
@@ -112,7 +106,6 @@ def choose(score,allocation,rpp):
     val=z[b,row,slots].sum()
     return row//r,row%r,slots+1,b,val
 
-# ----- R190/cohort.py -----
 def average(A,weights):
     return (weights@A.reshape(len(A),-1)).reshape((len(weights),*A.shape[1:]))
 def expand(mu,cv,want=True):
@@ -127,10 +120,8 @@ def init(dx,H,rho):
     cov=np.zeros((*u.shape[:-1],u.shape[-2]))
     return u,cov
 
-# ----- R190/cohort.py -----
 def predict(mu,S,delta,dx,rho):
     if not rho:return mu+delta,S
-    # u_post=[E';F']; the client first takes its autonomous velocity step.
     step=delta-rho*dx
     u=mu.copy();u[:,:,RANK:]*=rho
     u[:,:,RANK:]+=step;u[:,:,:RANK]+=u[:,:,RANK:]
@@ -138,7 +129,6 @@ def predict(mu,S,delta,dx,rho):
     cv[:,:,:RANK,:]+=cv[:,:,RANK:,:];cv[:,:,:,:RANK]+=cv[:,:,:,RANK:]
     return u,sym(cv)
 
-# ----- R190/cohort.py -----
 def expected(mu,S,p,weights):
     n,g,r,_=mu.shape
     v=np.einsum('sgij,sgij->sgi',mu,mu)+np.diagonal(S,axis1=-1,axis2=-2)
@@ -146,7 +136,6 @@ def expected(mu,S,p,weights):
     ans=np.einsum('s,g,sgc->c',p,weights,v)
     return (float(ans[0]),float(ans[-1]) if len(ans)>1 else 0.)
 
-# ----- R190/rejoin.py -----
 @dataclass(frozen=True)
 class Setting(Config):
     link:str='sync'
@@ -155,9 +144,8 @@ class Setting(Config):
     shrink:float=8.
     velocity:str='.25'
     omega:float=.5
-    behavior:str='physical' # physical, fixed-law, identity, allocation-only
+    behavior:str='physical'
 def classes(H,depth):
-    # 0 = not yet contacted (merged with zero if depth is zero). 1..H = positive.
     S=H+1+depth
     lost=np.zeros(S,'i4')
     if depth:
@@ -169,7 +157,6 @@ def advance(last,k,lost):
 def counts_at(last,k,S,H):
     return np.bincount(last*(H+1)+k,minlength=S*(H+1)).reshape(S,H+1)
 
-# ----- R190/rejoin.py -----
 def push_joint(J,lost):
     S,R=J.shape;H=R-1
     joint=np.zeros((S,S))
@@ -182,19 +169,17 @@ def predict_posterior(mu,cv,J):
     u,s=blend(mu,cv,rev)
     return w,u,s
 
-# ----- R190/rejoin.py -----
 def law(p,C,counts,cfg):
     if cfg.behavior=='fixed-law':P=C
     else:P=(counts+cfg.shrink*C)/(counts.sum(1,keepdims=True)+cfg.shrink)
     return p[:,None]*P
 
-# ----- R190/sideinfo.py -----
 LAM=127.;DEL=255.
 @dataclass(frozen=True)
 class Side(Setting):
     depth:int=1
-    selector:str='previous' # or arrival, or common
-    reg:str='dual'          # dual, tied, or pooled (single gain pair per broadcast record)
+    selector:str='previous'
+    reg:str='dual'
     basis:str='both'
     center:str='shared'
     polish:int=0
@@ -217,9 +202,6 @@ def positive(num,den):
 def utility(l,d,A,B,D,f,g,c):
     return 2.*(l*f-d*g)-c*(l*l*A-2*l*d*B+d*d*D)
 def solve_box(A,B,D,f,g,c,quant=True,reg='dual',a=None):
-    # A=||m||^2; B=E <m,x>; D=E||x||^2
-    # f=E <m,e+omega*kappa*F>; g=E <x,e+omega*kappa*F>.
-    # Interior plus all boundary optima determine the continuous maximum.
     top=np.zeros_like(B);bestL=top.copy();bestD=top.copy()
     lm=255./LAM
     def submit(l,d):
@@ -246,7 +228,6 @@ def solve_box(A,B,D,f,g,c,quant=True,reg='dual',a=None):
             if a is not None:submit(1.,a)
     return bestL,bestD,top
 def inputs_by_label(u,cv,J,cfg):
-    # Each column h is the mass receiving slot h conditional on the decoder's selector.
     weighted=np.cumsum(J[:,::-1],axis=1)[:,::-1][:,1:].copy()
     if cfg.selector=='previous':return u,cv,weighted
     if cfg.selector=='arrival':
@@ -280,7 +261,6 @@ def parts(C,mu,cov,reach,cfg):
     g=crossrow(y[None],strike)-a
     D=np.maximum(norm_e-2.*crossrow(y[None],mean_e)+np.einsum('gid,gid->gi',y,y)[None,:,:,None],0.)
     if cfg.selector=='previous' and cfg.depth:
-        # A previously uncontacted receiver has x=0 by construction.
         g[...,0]=0.;D[...,0]=0.;mean_x[0]=0.
     centers=[0] if cfg.center=='shared' else [0,reach.shape[1]-1]
     grids=[];targets=[]
@@ -299,10 +279,8 @@ def parts(C,mu,cov,reach,cfg):
     A=np.einsum('bgid,bgid->bgi',m,m)[...,None]
     return q,raw,m,grid,(A,B,D,f,g),scales,qcodes
 def plane(score,reach,weights):
-    # Linear summation over possible selectors for each prospective first delivery slot.
     return weights[None,:,None,None]*(score@reach)
 def exact_value(plan,C,mu,cov,reach,w,cfg):
-    """True value for rounded records including direction cross terms."""
     c=1.+cfg.weight()*float(cfg.velocity)**2
     value=0.
     for g in range(GROUPS):
@@ -336,9 +314,6 @@ def decide_side(C,u,cv,J,cfg,w,certificate=True):
     a=(1.-grid.astype('f8')/255.)[:,None,None,None]
     if cfg.reg=='pooled':
         assert cfg.selector=='previous'
-        # For slot h, aggregate the five quadratic terms over receiving groups
-        # BEFORE maximizing. This grants the population estimate and optimal
-        # slot-specific coefficients without using any receiver-side group label.
         merged=[np.broadcast_to(x,x.shape[:-1]+(len(reach),))@reach for x in params]
         l,d,gain=solve_box(*merged,c,True,'dual',a)
         g,i,start,b,val=choose(gain*w[None,:,None,None],cfg.alloc,cfg.rpp)
@@ -368,7 +343,6 @@ def decide_side(C,u,cv,J,cfg,w,certificate=True):
         raise ValueError('This implementation uses the published unpolished packet plan only.')
     return plan
 
-# ----- R190/side_replay.py -----
 def active(plan,H):
     a=np.full((GROUPS,RANK),H+1,'i4')
     a[plan.g,plan.i]=plan.start
@@ -410,7 +384,6 @@ def filter_side(plan,C,u,cv,J,lost,cfg):
             out[z]+=prob[i]*v[i];mom[z]+=prob[i]*G[i]
     return p,out,sym(mom-out@out.swapaxes(-1,-2))
 
-# ----- R190/side_replay.py -----
 class History:
     def __init__(self,bank,cfg,prior):
         assert cfg.selector!='common'
@@ -447,9 +420,7 @@ class History:
         self.post=np.r_[expected(self.u,self.cv,self.p,self.w),self.p[0]]
         if raw is None:np.testing.assert_allclose(self.post[0],self.forecast[1],atol=1.e-6,rtol=1.e-7)
 
-# ----- R190/campus_policy.py -----
 def smooth_prior(seq,horizon=24):
-    # [session, time], avoid joining the end of one physical capture to another.
     assert seq.ndim==2
     n=seq.shape[1]+1-horizon
     assert n>=1
@@ -463,7 +434,6 @@ def smooth_prior(seq,horizon=24):
         last=advance(last,sample_,classes(10,1)[1])
     return np.stack(tr)
 
-# ----- R190/side_wire.py -----
 VER=195
 def size_class(cfg):
     assert cfg.selector in ('previous','arrival') and cfg.depth in (0,1)
@@ -480,8 +450,6 @@ def pack_msg(plan,t,cfg,anchor,metric,epoch=1):
         buf=bytearray(INFO.pack(anchor,metric,cfg.rho(),r,GROUPS,codeid(cfg)))
         for loc in np.flatnonzero(plan.start==j):
             g=plan.g[loc];i=plan.i[loc]
-            # State zero means no previous contact. Its x is identically zero.
-            # For arrival indexing k=0 cannot use any row. If depth=0, encode all 11 deltas.
             a=np.rint(plan.lam[:,g,i]*LAM)
             d=np.rint(plan.delta[:,g,i]*DEL)
             if cfg.depth and cfg.selector=='previous':
@@ -507,9 +475,7 @@ def pack_msg(plan,t,cfg,anchor,metric,epoch=1):
         assert len(f)+28==56+192*r<=WIDTH
     return frames
 
-# ----- R190/erasure_controls.py -----
 def sparse_payload(frames,t,cfg,X,V0,previous,anchor=71,metric=13,epoch=1):
-    """Real decoder for independently received records. Gaps are legal."""
     v=V0*cfg.rho();x=X+v;y=x.copy();seen=set();last=0;used=0
     for j,(f,r) in enumerate(zip(frames,cfg.rpp),1):
         if f is None or len(f)!=28+192*r:continue
@@ -536,7 +502,6 @@ def sparse_payload(frames,t,cfg,X,V0,previous,anchor=71,metric=13,epoch=1):
             y[g]+=s;v[g]+=float(cfg.velocity)*s
     return y,v,last,used
 
-# ----- R190/state_replay.py -----
 def view(plan):
     rows=[]
     for g in range(GROUPS):
@@ -556,7 +521,6 @@ def fast_action(state,atoms,mask,cfg,lost):
         V0[:,g]+=float(cfg.velocity)*x
     return X,V0,advance(s,index(mask),lost)
 
-# ----- R190/state_replay.py -----
 def initial(n,b):
     X=np.zeros((n,*b.C[0].shape))
     return X,X.copy(),np.zeros(n,'i4')

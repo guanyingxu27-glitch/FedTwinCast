@@ -1,8 +1,3 @@
-"""Byte-matched comparisons for one FTC configuration over both sets of six seeds.
-The wide cap includes 18 transports. For the lower cap, duplicate rates are
-scored once and incomplete baseline formats get no score. This is a
-follow-up sensitivity check under the same task splits as the main study.
-"""
 from paired_accuracy import *
 from checkpoint_check import early,locate
 from fresh_check import COHORT
@@ -13,7 +8,6 @@ def transport(z,x,t,m,b,extra,tag):
  assert z['wire'].shape==(n,2) and (np.char.str_len(z['wire'])==64).all()
  if m=='fedex':assert np.array_equal(z['wire'][:,0],z['wire'][:,1])
  assert np.allclose(z['rates'],z['rate']*fractions(n,False),rtol=3.e-14,atol=0.)
- # Derive every fragment from the number of scalars. No operational code is reused.
  dim=1536 if x=='q15' else 2048
  k=SPEC[t][0]
  first=[4*(dim*(k+2)+k+32*(dim+2048)),extra]
@@ -27,7 +21,6 @@ def transport(z,x,t,m,b,extra,tag):
  src={'ffa':B,'fedsb':count(1024)}.get(m,A+B)
  uf=np.full(n+1,src,dtype='i8')
  if m=='fedotab':uf[1::2]=A;uf[2::2]=B
- # The full eight-pair delivery is needed at a FedOTAB stop.
  df=src*(8 if m in ('fedex','fedotab') else 1)
  a=np.zeros((n+1,9),dtype='i8')
  a[0,[0,4]]=(sum(first),sum(map(padded,first)))

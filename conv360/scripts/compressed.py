@@ -1,6 +1,3 @@
-"""Matched upload ablation: identical selected learning rate and ten-packet server.
-Consumes the global frame choice from validation only. Never branches on held-out metrics.
-"""
 from rankscan import *
 import argparse, fcntl
 tag='fedtwincast'

@@ -1,6 +1,3 @@
-"""Single-terminal CPU cost, two decoder implementations on identical received packets.
-Uses the same sent wire bytes / receiver histories / reference matrices as the task audit.
-"""
 import os,sys
 if __name__=='__main__':
  cpu=sorted(os.sched_getaffinity(0))[-1]
@@ -46,7 +43,6 @@ def ref(m,parts,st,mask,weight):
  else:work=y
  return y,d,status(k,last),work
 def fused(m,parts,st,mask,weight):
- # Reuse common atoms, predictions and original updates inside one receiver.
  X,V,r=st
  orig,alt,codes=split(m,parts)
  vel=V*b.CFG.rho();u=X+vel;y=u.copy();work=None

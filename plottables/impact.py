@@ -1,6 +1,4 @@
-"""Curves and decisions for the fixed-input and frozen-allocation checks."""
 from extended import *
-### Additional display settings are local to this module.
 def orchard(name,panels,cols,table,axisname,area=2.04,units=True):
  assert len(panels)==len(cols)
  f=figure(area)

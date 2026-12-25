@@ -1,8 +1,3 @@
-"""Arithmetic-only accelerator for the exact feedback indexing routine.
-No new observable or client association. Rebuild the same packed masks by doubling,
-perform shifts and additions with mpz, and convert the requested coefficient back to int.
-Each charge, emitted index, reconstruction and timing pair is checked in the same process.
-"""
 from review_sync import *
 import gmpy2 as gp
 from gmpy2 import mpz
@@ -54,8 +49,6 @@ def evaluate(mask,variant):
  for w in pub:r,t=divmod(r,w);ds.append(t)
  assert r==0 and ds==digits[:-1] and pub==ws[:-1]
  group=[0]*n;restored=[];times=[]
- # Decode every increment ONCE. Timings for the proposed numeric implementation
- # count per-frame unranking separately; prefix sums do not simulate networking.
  for tab,num in zip(gr,ds):
   c=clock();group,col=f.decode_round(group,tab,num);times.append((clock()-c)/1e6)
   restored.append(col)

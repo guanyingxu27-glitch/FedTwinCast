@@ -1,7 +1,3 @@
-"""Independent upload-compression extension. Decoder, gain test and cache are unchanged.
-The only client memory added here is a residual of the client gradient quantizer.
-The server receives packed coefficients, never examples or per-example features.
-"""
 from viewtrain import *
 from dataclasses import dataclass
 @dataclass(frozen=True)
@@ -16,7 +12,6 @@ class Choice:
   assert self.span in ('pca','class','basis')
   assert self.update in ('basis','lift') and 0.<=self.residual<=1.
 def signed(a):
- # Pin the arbitrary sign of each selected column.
  r=np.argmax(np.abs(a),axis=0);u=a[r,np.arange(a.shape[1])]
  return a*np.where(u<0,-1.,1.)
 def select_basis(view,kind,k):
@@ -28,13 +23,10 @@ def select_basis(view,kind,k):
  cov=raw.T@raw
  if kind=='class':
   y=d.meta[ids,3].astype(int);Y=np.eye(1+int(y.max()))[y]
-  # A shrinkage estimate of discriminative directions in the common source set.
-  # Fixed before any current-round examples become available.
   U=scipy.linalg.solve(cov+np.eye(width),raw.T@(Y-Y.mean(0)),assume_a='pos')
   U/=np.sqrt(np.sum(U*U))*max(1.,np.sqrt(len(U.T)/64.))
   cov+=U@U.T*np.trace(cov)
  elif kind=='basis':
-  # Reuse the tied residual's class directions as a prior.
   y=d.meta[ids,3].astype(int)
   U=raw.T@take(view.dev['code'])[y].astype('f8')
   U/=np.linalg.norm(U)
@@ -78,7 +70,6 @@ class LowBit:
   return msg
  @torch.no_grad()
  def unpack(self,msg):
-  # Everything below is recoverable from each fixed-width packet.
   assert msg.dtype==torch.uint8 and msg.shape==(8,self.amount)
   k=32*self.k//self.step
   signs=((msg[:,:k].to(torch.int32).unsqueeze(-1)>>self.shifts)&self.level).float()
@@ -112,8 +103,6 @@ class Communicator:
   before=coords+self.res[active]*self.u.residual
   data=self.code.encode(before)
   decoded=self.code.unpack(data)
-  # Exact packets kept as digests. Verify the CPU receiver at first, last
-  # and each 60th round without ever using the unquantized message to train.
   raw=take(data).tobytes();assert len(raw)==8*self.code.amount
   if (len(self.comm)+1)%60==0 or not self.comm:self.code.reference(raw,decoded)
   self.comm.append(hashlib.sha256(raw).hexdigest())

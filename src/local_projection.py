@@ -1,7 +1,3 @@
-"""A deliberately cheap receiver-side comparator to C14.
-The update has no access to C, identities or other receivers' state. Fixed wire
-sizes, including fall-through capacity on pre-existing C14 coded rows.
-"""
 from dual import book,to15,from15,parse,unpack,wrap,HEAD,DUAL,VER,np
 import struct
 LOCAL=325
@@ -10,7 +6,6 @@ MISS=0x7fff
 RADIX=15**256
 assert RADIX*(1<<16)<1<<1024
 def bounds(raw):
-    """Conservative interval containing the server projection (or no information)."""
     u=np.asarray(raw,dtype='<u2')
     v=u.view('<f2')
     any_bad=(u!=MISS)&((~np.isfinite(v))|(abs(v)>=65504))
@@ -20,9 +15,6 @@ def bounds(raw):
     hi=np.nextafter(z,np.float16(np.inf)).astype('f8')
     return np.where(u==MISS,-np.inf,lo),np.where(u==MISS,np.inf,hi)
 def coefficients(q,m,C):
-    """q is the decoded unit-vector matrix (32 by r), m the decoded r by 256.
-    Guard the small scalar via a conservative binary64 dot-product envelope.
-    """
     assert q.dtype==m.dtype==C.dtype==np.float64 and q.shape==(32,len(m)) and m.shape[1]==256
     assert C.shape==(32,256)
     if not np.isfinite(C).all() or np.max(abs(C))>2.**400:raise ValueError('target out of range')
@@ -38,7 +30,6 @@ def coefficients(q,m,C):
     raw[(u-eps<lo)|(u+eps>hi)|~ok]=MISS
     return raw,u
 def atoms(frame):
-    """Extract a row at a time from an already verified C1 frame, in wire order."""
     for i in range(28,len(frame),192):
         r=frame[i:i+192]
         q=np.frombuffer(r,'i1',32,24).astype('f8')
@@ -51,7 +42,6 @@ def atoms(frame):
         y[::2]=v>>4;y[1::2]=v&15
         yield r[0],q,(y-7)*np.repeat(s,64)
 def grouped(frames,t):
-    """Each input can be None. Missing packets do not contribute to any Gram entry."""
     out={};seen=set()
     for j,p in enumerate(frames,1):
         if p is None:continue
@@ -79,7 +69,6 @@ def header(b,t,j,dual):
 def fence(b):
     return b.total+(1<<b.rice)
 def promote(b,h,scalar):
-    """Fold regular and short-rice enumeration indices. Never drop an old gain."""
     end=fence(b)
     if not 0<=h<end<=b.cap:raise ValueError('bad old word')
     z=h*2 if h<b.total else (h-b.total)*2+1
@@ -128,7 +117,6 @@ def extract(p,t,j,hybrid=False):
     old=wrap(HEAD.pack(1,t,DUAL if hybrid else VER,j,10),data)
     return old,codes
 def receive(frames,t,hybrid=False):
-    """Independently decodable, no other packet needed for even a joint row."""
     codes={};old=[];work=[]
     for j,f in enumerate(frames,1):
         if f is None:
@@ -141,10 +129,6 @@ def receive(frames,t,hybrid=False):
         old.append(a);work.append(b)
     return old,work,codes
 def sweep(Y,groups,codes,mask,weights,exact=False):
-    """One ordered pass with updated residuals. The exact option is diagnostic only.
-    Y and returned work are separate buffers. Row data are common downlink data.
-    A vectorized mask merely evaluates many independent listeners in one call.
-    """
     work=Y.copy();floor=np.zeros(len(Y));updates=0;offers=0
     for g,ix,k,q,m in groups:
         gram=(q.T@q)*(m@m.T);d=gram.diagonal();ok=d>0
@@ -165,4 +149,3 @@ def sweep(Y,groups,codes,mask,weights,exact=False):
         work[:,g]+=q@(theta[...,None]*m)
         updates+=int((theta!=0).sum())
     return work,floor,offers,updates
-

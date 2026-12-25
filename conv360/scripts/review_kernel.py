@@ -1,7 +1,3 @@
-"""CPU measurements after feedback recovery. All 41 transmitted records are real.
-For H different from ten, only the arithmetic kernel receives a synthetic grouping of the
-same records. These tests do not encode alternative packet formats or change the model.
-"""
 from panels import *
 import resource,collections,csv,sys,time,platform,gc,os,hashlib
 from types import SimpleNamespace
@@ -29,8 +25,6 @@ def readone(frames,t,mask,state):
  return xx,vv,k,ww
 
 def trials(z,plan,w,k):
- # Freeze the pooled proposal for each history; all packet gains changed.
- # The record assignment is in transmitted order. k=10 retains the canonical frame.
  u=np.arange(41)*k//41+1
  if k!=10:plan=SimpleNamespace(**{**vars(plan),'start':u})
  assert np.array_equal(np.unique(plan.start),np.arange(k)+1)
@@ -41,7 +35,6 @@ def trials(z,plan,w,k):
  return np.ascontiguousarray(gg.a),np.ascontiguousarray(gg.b+gg.c),np.bincount(plan.start)[1:].tolist()
 def bitgrid(k):return ((np.arange(1<<k)[:,None]>>np.arange(k))&1).astype('f8')
 def scan(A,B,U):
- # Fixed chunk size avoids an N x 65536 x 16 float64 intermediate.
  largest=np.zeros(len(A))
  for a in range(0,len(U),1024):
   t=U[a:a+1024]
@@ -51,8 +44,6 @@ def scan(A,B,U):
   np.maximum(largest,v,out=largest)
  return largest
 def checkscan(A,B,U,out):
- # Independent incremental subset construction verifies every row's maximum.
- # Cost outside timings. Linear, same-packet and mixed packet contributions are all retained.
  k=A.shape[1]
  for j in range(0,len(A),6):
   a=A[j:j+6];b=B[j:j+6]
@@ -84,7 +75,6 @@ def case(sz,n,t,loops,label):
  for i in range(-2,loops):
   gc.collect()
   stamp=[clock()]
-  # Fully reconstruct from recovered bitmaps in one case; steady-state in the other.
   if label=='rebuild':
    st=b.initial(n,bank)
    for j,q in enumerate(packets):st=q.forward(st,hist[:,j])

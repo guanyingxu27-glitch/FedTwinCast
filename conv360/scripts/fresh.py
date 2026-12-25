@@ -1,6 +1,3 @@
-"""Fixed-algorithm rerun on six new training seeds. All other studies remain sealed.
-See FRESH.txt. Each stage is finite and the only unlocked item is the random seed.
-"""
 from viewtrain import *
 import argparse,fcntl,math
 import shapeopt as so
@@ -16,7 +13,6 @@ expath=DIR/'shared_range'/SZ/TASK/'selection.json'
 protocol=sha(S/'FRESH.txt')
 order=['avg','right','ffa','flex','rot','fedex','fedotab','fedsb','shaped']
 assert not set(SEEDS).intersection(SEEDSET) and set(aerial.NS)==set(SEEDS)
-# Configure the in-process bank for the new cohort; do not edit any experiment input.
 aerial.NS=SEEDSET
 def sources():
  return {**book(),**{k:sha(S/k) for k in ('uplink.py','rankpush.py','shapeopt.py','fresh.py')}}
@@ -195,7 +191,6 @@ class Refresh(Paired):
      G=(ai@bi).mean(0);up=[flags[0]*SZ_A+flags[1]*SZ_B]*8
      sig.append(hasher(take(G)))
      state=(A,torch.zeros_like(B),(G,))
-     # Stopping at any plotted round would deliver a full aggregate. Continue via individual fits.
      if t<n:
       La,Lb,count,error=individual_otab(La,Lb,G);otab.append([count,24-count,error])
       down=[SZ_A]*count+[SZ_B]*(24-count)

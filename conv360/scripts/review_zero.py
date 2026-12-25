@@ -1,8 +1,3 @@
-"""Post-review factorial and exclusive run-time replication; predeclared in review_plan.json.
-Each experiment shares the tested LoRA code, participants, batches, anchors and wire protocol.
-The single head never calls a multi-view predictor. FTC-R4+ uses source descriptors
-for its server-only optimizer in BOTH settings. No held rows enter training.
-"""
 from viewtrain import *
 import shapeopt as so
 from types import SimpleNamespace
@@ -29,8 +24,6 @@ def ready(dst):
   assert meta['sha']==sha(dst) and meta['plan']==sha(plan) and meta['selection']==sha(choices) and meta['rounds']==360
   return True
  return False
-# Supplementary standard-head runs: an all-zero 64-vector must decode to zero.
-# Only the 0/0 branch of the scale iteration is given an explicit representation.
 zero_audit=[]
 @torch.no_grad()
 def defined_zero(self,y):
@@ -75,7 +68,6 @@ class Check:
   bank,A,B,head,(owner,active,batches)=self.config
   self.roster=hashfields(owner,active,batches)
   self.valid=Record(d,2,True);self.fset=Record(d,1,True);self.hset=Record(d,3,True)
-  # Common warm-up and a functional test of the chosen form of the readout.
   self.diffs=self.view.demo(A,B,head)
   self.newbank=None;self.sub=None
   self.valid.evaluate(self.view,A,B,head,None)
@@ -199,7 +191,6 @@ class Check:
      G=(ai@bi).mean(0);up=[flags[0]*SZ_A+flags[1]*SZ_B]*8
      sig.append(hasher(take(G)))
      state=(A,torch.zeros_like(B),(G,))
-     # Stopping at any plotted round would deliver a full aggregate. Continue via individual fits.
      if t<n:
       La,Lb,count,error=individual_otab(La,Lb,G);otab.append([count,24-count,error])
       down=[SZ_A]*count+[SZ_B]*(24-count)

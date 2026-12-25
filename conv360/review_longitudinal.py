@@ -1,6 +1,3 @@
-"""Longitudinal receiver outcomes. All stored accuracy checkpoints after activation.
-No interpolation of missing versions; the full 347-version parameter census is separate.
-"""
 from review_tails import *
 def stats(arm,f):
  with get(f)as t:

@@ -1,4 +1,3 @@
-"""Compression stress tests. Every marker retains its source table and original line."""
 from dossier import *
 K.update({'single':(FTC,'^',(0,(2,2)),'FTC-R2','#A3BDE1','..'),
           'tuned':(FTC,'D',(0,(3,1,1,1)),'FTC-R2 + opt.','#AEC7E5','///'),

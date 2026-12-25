@@ -1,4 +1,3 @@
-"""Byte-to-quality trajectories and thresholds. Labels denote measured checkpoints only."""
 from review_figures import *
 styles=[('#167C77','^',(0,(4.2,1.0))),('#7556A4','v',(0,(1.45,1.2))),('#9F671E','p',(0,(6,2.0))),
         ('#AB4C68','D',(0,(4.6,1.5,1.05,1.5))),('#427592','P',(0,(2.75,1,1,1))),('#925542','h',(0,(4.9,1.35))),
@@ -35,7 +34,6 @@ def series(metric='accuracy',unit='total_B',out='R27-AccuracyBytes'):
     assert (r.size()==6).all() and len(r)==66
     x=r[unit].mean().values/(1 if time else 1e6);v=r[metric].mean().values
     assert np.all(np.diff(x)>0) and v.min()>lo and v.max()<hi and x.min()>=start and x.max()<stop,(q,t,m,x.min(),x.max(),v.min(),v.max())
-    # mark at staggered log intervals. Avoid thick patches of symbols at initialization.
     xm=np.log(x+int(time));where=np.linspace(xm[0],xm[-1],18)[j%3::3]
     js=np.unique(np.abs(xm[:,None]-where).argmin(0)).tolist()
     a.plot(x,v,markevery=js,**recipe(j))
@@ -49,7 +47,6 @@ def series(metric='accuracy',unit='total_B',out='R27-AccuracyBytes'):
  f.text(.524,.01,('Elapsed time incl. evaluation (s)'if unit=='elapsed_s'else 'Training and delivery time (s)' if unit=='fit_s'else 'Cumulative communication (MB)'),ha='center',fontsize=9.6)
  export(f,out)
 def hit():
- # show all unachieved cells, including partial successes. Do not impute an endpoint.
  t=read('locked_targets').query('target=="absolute"')
  f=canvas(2.91)
  for j,task in enumerate(TKS):

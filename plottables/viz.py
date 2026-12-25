@@ -1,7 +1,3 @@
-"""FedTwinCast figure source. Run with Python 3, Matplotlib + NumPy, Times New Roman.
-Reads only verified tabulations. Axes in pt at IEEE width; no fitted smoothing.
-Every point is logged with a direct key into the corresponding CSV.
-"""
 from pathlib import Path
 import os,csv,math,sys,json,hashlib
 import matplotlib
@@ -36,7 +32,6 @@ matplotlib.rcParams.update({
 jobs=['massive','clinc','banking']
 task_labels=['MASSIVE 1.1','CLINC150','BANKING77']
 FTC='#204786'
-# line ink, marker, dash, named method, column fill, column texture
 K={
  'fedtwincast':(FTC,'o','-','FedTwinCast',FTC,''),
  'baseline':('#5C6574','x',(0,(4,2)),'Original gain','#D9DEE7','..'),
@@ -68,7 +63,6 @@ def query(file,**fields):
  assert found,(file,fields)
  return found
 
-# Consistent family of marks for all methods in manuscript, supplement & data sheets.
 K.update({
  'right':('#414C60','s',(0,(4,1.45)),'Full B','#D2D8E0','...'),
  'avg':('#817F8F','x',(0,(2.1,1.1)),'Factor avg.','#D5D1DC','xx'),
@@ -97,7 +91,6 @@ INK=K['fedtwincast'][0]
 def figure(h):
  return plt.figure(figsize=(W,h),dpi=180,facecolor='white')
 def axis(f,x0,x1,y0,y1,grid='y'):
- # x and y in inches from bottom left
  h=f.get_size_inches()[1]
  ax=f.add_axes((x0/W,y0/h,(x1-x0)/W,(y1-y0)/h))
  if grid:ax.grid(axis=grid,c=GRID,lw=.45,dashes=(1.25,2.2),alpha=.80)

@@ -1,6 +1,3 @@
-"""Cache a rigorous bound on the mask coefficients once per frame, group and state.
-Fall through to original directed high-precision evaluation whenever an interval touches both sides.
-"""
 import os,ctypes as ct
 from pathlib import Path
 import numpy as np
@@ -36,7 +33,6 @@ def interval(rec,forecast,C,w,rows,L,D,r,mask,choice,precision):
   assert np.isfinite(bounds).all() and (bounds[:,0]<=bounds[:,1]).all()
   shared[k]=(bounds,doubles);stats['fills']+=1
  coeff,store=shared[k]
- # Each receiver ID fixes the state within a release. Verify that the same input arrays are used.
  for disk,arr in zip(store[4:],(L,D,forecast,C,w)):
   if disk.ctypes.data!=arr.ctypes.data:assert np.array_equal(disk,arr)
  out=np.empty(2)

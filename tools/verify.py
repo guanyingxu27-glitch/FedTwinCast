@@ -1,7 +1,3 @@
-"""Audit the 360-round shared-readout experiments directly from .npz traces.
-Uses Python and NumPy only. The 'check' command never reads a held-out file.
-Do not disable assertions. All displayed accuracy and macro-F1 values are %.
-"""
 from pathlib import Path
 import numpy as np
 import hashlib,csv,json,math,itertools,argparse,os
@@ -33,9 +29,6 @@ def put(d,k,raw):
  m,l,h=ci(raw)
  d[k]=float(m);d[k+'_lo']=float(l);d[k+'_hi']=float(h)
 def stability(ck,val,task):
- # No test metrics as inputs. Three complete consecutive 30-round windows, 6-round cadence.
- # A 0.20-pp boundary is inclusive. Resolve it on whole prediction counts, never by
- # subtracting two nearly equal floating-point fractions or adding an epsilon.
  num=SPEC[task][2]
  hits=np.rint(num*val[:,:,0]).astype(np.int64)
  assert np.allclose(val[:,:,0],hits/num,rtol=0,atol=8.e-16)
@@ -84,7 +77,6 @@ def scorecheck(y,pred,metrics,k,ce=None):
  if ce is not None:
   assert np.isfinite(ce).all() and np.min(ce)>=0 and ce.shape==pred.shape
   assert np.allclose(ce.astype('f8').mean(-1),metrics[...,2],rtol=1.e-7,atol=1.e-8)
-# Independent bytes check: byte counts of all payloads, per-message headers and total.
 def padded(x):return x+56*((x+1343)//1344)
 def costcheck(q,size,t,m,n):
  width={'q15':1536,'q30':2048}[size];k=SPEC[t][0]
@@ -136,8 +128,6 @@ class Trial:
  def getfile(self,kind,seed,m,k):
   return self.r/kind/f'{m}_{seed}_{k}.npz'
  def accounting(self,z,m,extra,n=360):
-  # Undo the separately fragmented, one-off readout message, then
-  # re-derive every header, feedback, unicast and uplink byte.
   short={}
   for field in ('cont','final','cost'):
    v=z[field].copy()
@@ -248,8 +238,6 @@ class Trial:
    prefix=dict(model=self.x,task=self.t,method=m,k=chosen,lr=self.plan['rates'][m][chosen])
    for seed in SEEDS:
     z,d=self.file('held',seed,m,chosen)
-    # Empty adapted residuals have the same effective matrix, even when
-    # two multiplications differ by floating-point roundoff.
     for key in ('train','test','valid'):
      assert np.allclose(initial.setdefault((key,seed),z[key][0]),z[key][0],atol=5.e-6,rtol=0)
     sample.append({r:z[r] for r in ['valid','test','train','cost']})
@@ -276,8 +264,6 @@ class Trial:
     for name,j in [('init',4),('up',5),('down',6),('feedback',7),('total',8)]:
      point[name]=float(cost[:,r-1,j].mean()) if r>0 else float(cost[:,0,4].mean()) if j in (4,8) else 0.
     curve.append(point)
-  # Descriptive contrasts at every common measured endpoint, no interpolation.
-  # Paired intervals condition on the selected setting, task and seed panel.
   denom=SPEC[self.t][2]*len(SEEDS)*5
   period=np.arange(6,361,6)
   at=ck.searchsorted(period)

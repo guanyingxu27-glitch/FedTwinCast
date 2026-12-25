@@ -1,4 +1,3 @@
-"""Render paired verification figures from frozen CSV files, with no learning dependency."""
 from pathlib import Path
 from matplotlib import use
 use('Agg')
@@ -37,7 +36,6 @@ def read(n):
  return pd.read_csv(p)
 def record_inputs(label):
  if '--write-index' in sys.argv:
-  # Only basenames and digests. Figures use distinct CSV reads; no raw predictions here.
   import hashlib, inspect, json
   def index(paths):return {u.name:hashlib.sha256(u.read_bytes()).hexdigest()for u in sorted(paths)}
   modules={Path(q.filename).resolve()for q in inspect.stack()if q.filename.endswith('.py')and Path(q.filename).name.startswith('review_fig')}
@@ -119,7 +117,6 @@ def twice(a,Y):
 def ink(y):return C if y==FTC else S
 
 def protection():
- # Two denominators. State ablations keep the group labels, candidates and masks intact.
  t=read('exact_totals').set_index('method')
  f=canvas(2.46);ii=np.arange(8)
  names=['Keep original','Zero state','Last bitmap','Group centroid','Group mean','Full reception','Single packet','FedTwinCast']
@@ -171,9 +168,7 @@ def outcomes():
    col=ink(m)
    if m==FTC:cur=rm[rm.outcome==series].copy()
    else:
-    # Mutually paired bootstrap at seed level wrt original.
     z=read('shared_seed').query("panel=='balanced'")
-    # Average tasks and traces within the same training seed.
     z=z.groupby(['model','method','seed'])[series].mean().unstack('method')
     from review_tails import pct_ci
     cur=[]

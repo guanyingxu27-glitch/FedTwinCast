@@ -1,7 +1,3 @@
-"""Same six measured records, five deadlines. Only v24 work copies affect v24 inference.
-All 23 previous persistent positions use the original update in reception order.
-The current packet mask is held out until the broadcast choices are fixed.
-"""
 from inference import *
 import review_sync as audit
 from review_window_data import write,present,opt,spec
@@ -50,7 +46,6 @@ def score(d,sd,r):
   dec=Decision(base,raw,replay,C,w,st[0]+RHO*st[1],None)
   opts=[serial(base,24,frames,dec,j) for j in range(5)]
   groups,codes=local_bytes(frames,C,24)
-  # Defer reading the actual mask until the candidate decision and serialization are complete.
   mask=r['mask'][z,:,23]
   saved=raw.forward(st,mask)
   values=[];offers=[]

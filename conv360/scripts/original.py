@@ -1,7 +1,3 @@
-"""Long FL trajectories for the two Qwen adapters. All real training runs on the TMC cloud GPU.
-Validation grid, independently locked confirmation tests and constant-rate controls.
-Run under the working directory created by tools/stage.py.
-"""
 from pathlib import Path
 import json,sys,os,datetime,hashlib,math,time,functools,traceback
 R=Path('/root/tmc190');C=R/'conv360';S=C/'scripts';P=R/'repl24'
@@ -28,7 +24,6 @@ def bins(t):
 def sched(t,mode):
  if mode=='flat' or t<=24:return 1.
  return .02+.98*(1.+math.cos(math.pi*min(1.,(t-24)/216.)))*.5
-# Before importing torch, single-threaded host libraries limit contention.
 import numpy as np
 def check_file(p):
  if not p.with_suffix('.json').exists():return False
@@ -80,8 +75,6 @@ assert str(b.__file__)==str(P/'serializer2'/'baseline.py')
 assert last_block.__file__==str(PP/'last_block.py')
 def prep_long(d,seed,n):
  bank,A,B,head,(owner,active,batches)=prep(d,seed)
- # Generate a sequence of 24-round blocks, continuing the same random state.
- # Matching old simultaneous participants requires sampling the 24 rounds in blocks.
  rng=np.random.default_rng(88491+seed)
  assert np.array_equal(owner,rng.permutation(64)%24)
  clients=[np.flatnonzero((d.meta[:,1]==1)&np.isin(d.clients,np.flatnonzero(owner==i))) for i in range(24)]
@@ -232,7 +225,6 @@ class Trial:
      G=(ai@bi).mean(0);up=[flags[0]*SZ_A+flags[1]*SZ_B]*8
      sig.append(hasher(take(G)))
      state=(A,torch.zeros_like(B),(G,))
-     # Stopping at any plotted round would deliver a full aggregate. Continue via individual fits.
      if t<n:
       La,Lb,count,error=individual_otab(La,Lb,G);otab.append([count,24-count,error])
       down=[SZ_A]*count+[SZ_B]*(24-count)

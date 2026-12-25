@@ -1,7 +1,3 @@
-"""Matched wireless control. Keep Fed-SB's fixed subspace and the unmodified
-reliable-training schedule, then wrap its middle matrix in a systematic erasure code.
-Wireless packaging and the last-complete-snapshot rule are experimental controls.
-"""
 from viewtrain import *
 from viewradio import Panel, masks, window
 import sbframe, fcntl, argparse
@@ -24,7 +20,6 @@ class Evaluate(Panel):
   assert np.isfinite(ce).all()
   return np.r_[confusion(self.y,out,self.k),ce.mean()],out,ce
 def local(view,head,ids,u,v,R,eta,pin):
- # One independent optimizer per selected receiver, reset at participation as in training.
  x=R.detach().clone().requires_grad_()
  opt=torch.optim.AdamW([x],lr=eta,weight_decay=.01)
  for js in ids:
@@ -74,7 +69,6 @@ class Control:
   assert a['sha']==sha(path) and a['masks']==sha(window)
   return True
  def run(self,p,k):
-  # -1 uses complete delivery and full precision. Check every round, not only the endpoint.
   dry=p==-1
   assert not dry or k==6
   path=self.path(p,k)
@@ -97,11 +91,9 @@ class Control:
   score(0)
   for t,(ix,ids,lr) in enumerate(zip(self.active,self.batches,self.ref['rates']),1):
    local_r=local(self.view,self.head,ids,self.uc,self.vc,cache[ix],float(lr),self.pin)
-   # The current mask has not entered training or aggregation.
    avg=take(local_r.mean(0))
    servers.append(hasher(avg))
    if t==1 or dry:assert servers[-1]==self.ref['server'][t-1],(SZ,TASK,self.seed,p,t)
-   # Packets encode the complete current matrix, not a delta.
    obs=actual[:,t-1]
    seen,digest,used=sbframe.dispatch(avg,seen,t,k,obs)
    cache=gpu32(seen)

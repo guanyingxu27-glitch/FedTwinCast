@@ -1,7 +1,3 @@
-"""Source-only local output sensitivity of each right-factor column and per-block row Gram.
-No evaluation identities, network data or newer versions used.
-"""
-
 from last_block import *
 G=8;D0=V//G
 def save_grams(task,seed,weights,G0,order,count):
@@ -26,7 +22,6 @@ def attention(d,z,seed,N=1536,draws=3):
         logits=d.logits(b,y,B,head)
         p=logits.detach().softmax(1)
         for k in range(draws):
-            # E[gg^T|x] = diag(p) - p p^T; unbiased MC estimator without target labels.
             vec=p.sqrt()*(2*torch.randint(0,2,p.shape,device='cuda')-1)
             vec-=p*vec.sum(1,keepdim=True)
             grad,=torch.autograd.grad((logits*vec).sum(),[B],retain_graph=k<draws-1)

@@ -1,7 +1,3 @@
-"""Independent audit of Fed-SB with a systematic RS erasure layer.
-The radio control and fallback policy are our implementations, not Fed-SB claims.
-Compare on the same link masks, not across model-specific error coordinates.
-"""
 from verify import *
 import collections
 parser=argparse.ArgumentParser()
@@ -44,8 +40,6 @@ def audit(x,t,sd):
  assert cfg['files'][ref.name]==rh
  r=readz(ref)
  if shared:
-  # Compact validation traces retain the participant/batch digest only.
-  # Recover the exact participant list, and bind it to that digest.
   src=RAW/'runs'/x/t/'select'/f'right_{sd}_0.npz'
   assert js(src.with_suffix('.json'))['sha']==digest(src)
   ids=readz(src,['owner','active','batches','roster'])
@@ -86,8 +80,6 @@ def audit(x,t,sd):
    assert np.array_equal(ticks[a],r['ticks'])
    changes=np.sum(r['vpred']!=d['vpred'][a])
    diff=np.max(abs(r['valid'][:,2]-d['valid'][a,2]))
-   # 2-D and batched 3-D evaluation do not implement the same FP reduction.
-   # Track ALL differences, also in validation argmax; server hashes must match exactly.
    assert diff<1.e-5,(x,t,sd,changes,diff)
    numeric.append(dict(model=x,task=t,seed=sd,matching_server_updates=360,validation_predictions=r['vpred'].size,
      differing_argmax=int(changes),max_abs_ce=float(diff),last_argmax_changes=int(np.sum(r['vpred'][-1]!=d['vpred'][a[-1]])),

@@ -1,6 +1,3 @@
-"""Freeze one message format for all six model/task pairs before compression tests.
-Development on initialization, training, and validation data only. No held-out scores.
-"""
 from pathlib import Path
 import argparse,json,hashlib,numpy as np,itertools,math
 def sha(q):

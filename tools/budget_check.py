@@ -1,7 +1,3 @@
-"""Audit budget-matched learning. Recompute from the prefixes of matched cohorts.
-The cap includes calibration, initialization, headers, uplink and feedback.
-All recorded accuracy and macro-F1 values use percent. Deltas are percentage points.
-"""
 from verify import *
 from collections import defaultdict
 TAGS=METHODS+['low']

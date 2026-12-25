@@ -1,4 +1,3 @@
-"""Bundle just the delivery data for matched all-device inference. Never touch training inputs."""
 from panels import *
 import review_sync as rk
 def bundle(sd):

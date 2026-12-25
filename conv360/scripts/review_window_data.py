@@ -1,4 +1,3 @@
-"""Rebuild all five CellReplay deadlines. No model, evaluation, or parameter choice."""
 from pathlib import Path
 import cell_inputs as ci
 import review_sync as a
@@ -39,7 +38,6 @@ def prepare(src):
   tags=[str(d)for d in ref['tag'][::3]]
   assert len(set(tags))==6
   for k,tag in enumerate(tags):
-   # Both the paper's trimmed subset and the public CellReplay release use these trailing paths.
    def name(s):
     take=[v for v in archive.namelist() if v.endswith(tag+'/'+s)]
     assert len(take)==1,(tag,s,take)

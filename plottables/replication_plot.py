@@ -1,4 +1,3 @@
-"""Fixed split diagnostics. Omission ranges are not statistical confidence limits."""
 from impact import *
 def diagnoses():
  def uploader(name,x,t):

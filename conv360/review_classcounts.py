@@ -1,6 +1,3 @@
-"""Recount classes from archived forward passes; no model execution, fitting or selection.
-Exports sufficient class totals without text, features, individual test labels or predictions.
-"""
 from review_inventory import *
 import argparse
 K={'massive':60,'clinc':150,'banking':77}
@@ -21,7 +18,6 @@ def cellular():
  keys=['model','task','seed','link','panel','receiver','method']
  index=pd.MultiIndex.from_frame(d[keys]);assert index.is_unique and len(index)==155520
  out=np.zeros((len(index),3,150),np.uint16)
- # Use a row loop over receivers, not the flattened offsets of client_eval.
  for r in read('shared_sources').itertuples():
   p=B/'bench'/r.shared_file
   assert p.parent==B/'bench' and fingerprint(p)==r.result_sha

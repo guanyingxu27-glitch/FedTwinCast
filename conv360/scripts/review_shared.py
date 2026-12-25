@@ -1,8 +1,3 @@
-"""Post-review shared-test audit, only the frozen CellReplay v24 / 30 ms settings.
-All receivers run inference on each held-out request with the same final layer, head,
-packet stream and cache in the original primary analysis. Record predictions, never logits
-used for selection. No actor/weight/label changes, no training.
-"""
 from inference import *
 import review_sync as rk
 import resource,gc
@@ -70,8 +65,6 @@ def primary(d,sd):
    for i,bmat in enumerate(B):
     key=hashlib.sha256(bmat.tobytes()).hexdigest()
     if key not in cache:
-     # Repeat the receiver's right factor for every shard. This preserves
-     # the primary GPU batch shape and the masked token sequence indexing.
      v=sample.predict(np.broadcast_to(bmat,(24,*bmat.shape)).copy())
      cache[key]=v.astype('u1')
     keylist.append(key);current.append(cache[key])

@@ -1,4 +1,3 @@
-"""Two fully crossed readouts. Validation choices are not changed by any test result."""
 from review_figures import *
 import matplotlib.ticker as mt
 def readdata(k):

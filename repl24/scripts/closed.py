@@ -1,6 +1,3 @@
-"""24-round causal feedback into local training. Matched-vs-diverging paths.
-One work-only fork, one no-repair fork and one training-from-work fork.
-Only the original gains ever write X and V, including in the last fork."""
 from inference import *
 import feedback as fb,torch.nn.functional as F
 from intent_train import take
@@ -11,7 +8,6 @@ Q=24
 gpu32=lambda x:torch.as_tensor(np.ascontiguousarray(x),device='cuda',dtype=torch.float32)
 def fixed_orders(d,seed):
  rng=np.random.default_rng(88491+seed)
- # 64 disjoint partitions shared by 24 receivers. Assign all rows once.
  owner=rng.permutation(64)%Q
  clients=[np.flatnonzero((d.meta[:,1]==1)&np.isin(d.clients,np.flatnonzero(owner==i))) for i in range(Q)]
  assert np.array_equal(np.sort(np.concatenate(clients)),np.flatnonzero(d.meta[:,1]==1))
@@ -71,8 +67,6 @@ def payload(feeds):
  sizes=np.array([additional[k]+len(paid[k]) for k in range(12)]+[30+tail]+[30]*11)
  return 24*41+40+sizes
 def fit_deploy(plan,packets,raw,obs,C,w,pred):
- # Same sign screen, scoring, conservative fallback and wire code as the main
- # experiment. Omit report-only ray enumeration during online optimization.
  p,inv,ix=reverse(packets,obs,raw,C)
  z=Decision.__new__(Decision)
  labels,k,mat=qd.labels_of(p);pair=qd.propose(plan,p)
@@ -104,7 +98,6 @@ class Causal:
    used=int(np.count_nonzero(applied));unknown=int(z.metrics['unresolved_selected_groups'])
    self.proofs.append(z.hist)
   self.hashes.append(hashlib.sha256(b''.join(wire)).hexdigest())
-  # The emitter has committed to its frames before revealing the received packets.
   mask=self.obs[:,t-1]
   self.sent.append(pkt);self.inputs.append(mask)
   base=pkt.forward(before,mask)
@@ -133,7 +126,6 @@ def closed(d,info,seed,profile,flags,prior,test):
  stats=[];seals=[];testrows=[];predictions=[];code=[]
  for step,who in enumerate(active):
   t=step+1
-  # A separate, no-correction receiver array is used for the equality test.
   start0=gpu32(bank.decode(independent[0][who]))
   start1=gpu32(bank.decode(first.state[0][who]))
   start2=gpu32(bank.decode(third.work[who]))
@@ -146,8 +138,6 @@ def closed(d,info,seed,profile,flags,prior,test):
   if t<=14:assert same(B1,B2)
   ref,work=first.send(B1)
   independent=first.sent[-1].forward(independent,masks[:,step])
-  # Equal target and full model history up to the fork. Duplicate in memory
-  # before the first potentially different training origin.
   if t<=14:
    import copy
    if t==14:third=copy.deepcopy(first)

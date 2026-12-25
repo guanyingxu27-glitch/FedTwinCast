@@ -1,7 +1,3 @@
-"""Validation-only check of client confidence before rank-four feedback.
-This is an exploratory optimization control, separate from the method's protection.
-All evaluations use unmodified shared logits. No tuning runs on test features.
-"""
 from rankpush import *
 D0=DIR/'lossprobe'/SZ/TASK
 from dataclasses import dataclass

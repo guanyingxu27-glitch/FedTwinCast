@@ -1,6 +1,3 @@
-"""Take the validation choices from the original cohort, without opening a test record.
-Run after the first cap has been sealed (wide) or the lower cap sealed (tight).
-"""
 from pathlib import Path
 import json,argparse
 ORDER=('ffa','flex','rot','fedex','fedotab','fedsb')

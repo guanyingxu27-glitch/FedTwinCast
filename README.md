@@ -132,12 +132,10 @@ T=banking
 seeds=(62001 62002 62003 62004 62005 62006)
 bash tools/prepare.sh "$W" "$M" "$T" "${seeds[@]}"
 
-# Original readout. The selection and confirmation steps are separate.
 bash tools/run.sh "$W" "$M" "$T" original select
 bash tools/run.sh "$W" "$M" "$T" original lock
 bash tools/run.sh "$W" "$M" "$T" original confirm
 
-# Common source-calibrated readout. The first stage excludes held-out scores.
 bash tools/run.sh "$W" "$M" "$T" val
 python tools/verify.py scan "$W/conv360/analysis" --models "$M" --tasks "$T"
 bash tools/run.sh "$W" "$M" "$T" close
@@ -625,8 +623,9 @@ with and without the new gains. An unchanged packet length alone does not
 mean that two methods conveyed the same information. Keep the paired
 control that uses the same projection labels but ignores the new gains.
 
+Set `CELL` to the measurement archive identified in [ATTRIBUTION.md](ATTRIBUTION.md).
+
 ```bash
-# CELL is the original, separate measurement archive from ATTRIBUTION.md
 python tools/prepare_delivery.py "$W" "$CELL"
 for M in q15 q30; do
   for T in massive clinc banking; do

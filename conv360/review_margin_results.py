@@ -1,6 +1,3 @@
-"""Compare task decision margins only after the original predictions were frozen.
-The units are prediction instances, repeated within model seeds and links.
-"""
 from review_tails import *
 from review_comm import SD,benchmeta
 def grade(sz,task,sd):

@@ -1,4 +1,3 @@
-"""TMC broadcast trace and independent wire decoders. Runs only on the designated AutoDL host."""
 import os,sys,time,json,hashlib,math,struct,zlib,itertools
 from pathlib import Path
 from dataclasses import dataclass,replace
@@ -95,7 +94,6 @@ class Packet:
    np.testing.assert_allclose(self.d[k],p.delta[k,p.g,p.i],rtol=0,atol=2e-16)
  def forward(self,st,mask):
   X,V,r=st
-  # All atoms of a release share the same frozen prediction.
   pred=X+RHO*V
   inc=np.zeros_like(X)
   for g,j in self.here:
@@ -104,7 +102,6 @@ class Packet:
    inc[:,g]=q.T@(mask[:,self.pos[j],None]*u)
   return pred+inc,RHO*V+GAM*inc,rgb(r,mask)
  def oper(self,groups,mask):
-  # Retain original coefficient codes from the sent frame, never a future mask.
   return [(k,self.Q[idx],self.A[idx],self.l[groups][:,idx]*mask[:,self.pos[idx]],self.d[groups][:,idx]*mask[:,self.pos[idx]]) for k,idx in self.here]
 def run_states(frames,t,old,mask,keepV=False):
  X,V,r=old;n=len(r)
@@ -116,8 +113,6 @@ def run_states(frames,t,old,mask,keepV=False):
   out.append((x,v if keepV else None,k or int(b.LOST[r[i]])))
  return np.stack([a[0] for a in out]),(np.stack([a[1] for a in out]) if keepV else None),np.array([a[2] for a in out])
 def reverse(packets,obs,now,target):
- # Only prior decoded frames, their recovered bitmaps, the proposed original frame,
- # and the new target enter. Repeated full histories are replayed once.
  assert len(packets)==obs.shape[1] and obs.shape[2]==10
  keys=obs@PH
  _,ix,inv,cnt=np.unique(keys,axis=0,return_index=True,return_inverse=True,return_counts=True)
@@ -132,7 +127,6 @@ def reverse(packets,obs,now,target):
   q=now.Q[j];y[j]=q@target[g]
   left=np.broadcast_to(q,(n,*q.shape));right=RHO*left
   out=np.zeros((n,len(j),256))
-  # Missing blocks attenuate the velocity, even when no record is received.
   occurrence=len(by[g])-1
   for old in reversed(packets):
    if (old.block==g).any():

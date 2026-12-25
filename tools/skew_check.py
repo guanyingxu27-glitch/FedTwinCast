@@ -1,4 +1,3 @@
-"""Standalone check of skew.py. All scores and intervals use fixed comparators."""
 from paired_accuracy import *
 METHOD_SET=NAMED+['right','avg','shaped']
 SCENARIOS={'a10':.1,'a100':1.}

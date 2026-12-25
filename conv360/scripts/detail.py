@@ -1,6 +1,3 @@
-"""Predeclared side-channel packing ablation on the same fixed target matrices.
-An exploratory extension. It never changes the training trajectory or any original result.
-"""
 from endpoint import *
 import local_projection as lp,dual,bands,argparse
 NAMES=['baseline','fedtwincast','local_projection','mixed','active_bands','band_copy','band_joint']
@@ -16,7 +13,6 @@ def render(frames,t,g,y,slots,other):
  assert a==g and b1==y and stats.sum()==41
  assert np.dot(stats,np.arange(9))==len(c)
  if other:
-  # Decode only one packet out of ten, for each singleton. Identical group and base bytes.
   for j,p in enumerate(frames):
    rec=[None]*10;rec[j]=p
    a1,b2,w,v,_=bands.replay(rec,t)
@@ -58,14 +54,12 @@ def linkcase(lo,bank,evalset,A,head,plans,master,check):
    n=sum(v!=lp.MISS for v in s0.values())
    stats[0,1]=n;stats[0,0]=41-n
    groups=list(map(int,z.labels));mask=np.zeros(len(groups),'?')
-   # A strong control can use occupancy too, but leaves all gain values unchanged.
    base_occupied=dual.dual(msg,msg,groups,mask,t)
    active=bands.write(base_occupied,t,target,atoms)
    comb=bands.write(gain,t,target,atoms)
    s1,c1,stats[1]=render(active,t,orig0,orig0,True,check and t in (14,24))
    s2,c2,stats[2]=render(comb,t,orig0,alt,True,check and t in (14,24))
    batch=[msg,gain,local,extra,active,comb,comb]
-  # Frame digest and packet lengths recorded before inserting the current observations.
   digests.append([digest_bits(frm)for frm in batch])
   lengths=np.array([[len(pkt)+28 for pkt in frm]for frm in batch])
   assert np.all(lengths==lengths[0]) and (lengths.sum(1)==8432).all()
@@ -86,7 +80,6 @@ def linkcase(lo,bank,evalset,A,head,plans,master,check):
    y5=project(y0,s2,c2,actual,bank,target)
    y6=project(y1,s2,c2,actual,bank,target)
   else:y1=y0;y3=y4=y5=y6=y2
-  # The work copies of all arms are discarded, even if an extra projection is received.
   state=d
   xs=[y0,y1,y2,y3,y4,y5,y6]
   err=np.stack([wb(y-target,w) for y in xs])

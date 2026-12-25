@@ -1,4 +1,3 @@
-"""Exploratory; the same validation locks as in panels R25 and R41."""
 from review_figures import *
 from review_fig_grid import panes
 from review_fig_repeat import ticks_in

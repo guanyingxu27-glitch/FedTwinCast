@@ -1,8 +1,3 @@
-"""Independent 10-packet direction and boundary audit using archived byte-coded adjustments.
-Conditional sample: first locked seed, all panels; at each of 14,19,24 pick lexicographically by
-whether multiple histories, whether at least two legal steps, group, packet code. Never read the
-error/safety flag to select a ray. Evaluate ALL steps and all masks. Zero is a no-change fallback.
-"""
 from panels import *
 import review_sync as xlog
 import itertools
@@ -32,7 +27,6 @@ def audit_ray(bank,plan,pkt,pred,prior,obs,events,fit,t,sd,idx):
   if not (c0>0).any():continue
   lo,hi=roots(r0,c0,cnt)
   direct=np.zeros((len(alpha),len(idc),1024));rd=np.zeros_like(r0);cd=np.zeros_like(c0)
-  # Rebuild dense residuals from forward caches. Compress identical within-block masks only.
   for block,j in pkt.here:
    if not np.any(adjust[j]*on[j,None]):continue
    pos=pkt.pos[j];Q=pkt.Q[j];wt=bank.weight[block]
@@ -55,7 +49,6 @@ def audit_ray(bank,plan,pkt,pred,prior,obs,events,fit,t,sd,idx):
      ds=(np.einsum('ij,ij->i',nr,nr)-bnorm)
      direct[a,v]+=wt*ds[mapback]
   dl,dh=roots(rd,cd,cnt)
-  # Identity branches are exact ties, including no affected record in that mask.
   direct[:,cd==0]=0.
   analytical=alpha[:,None,None]*(alpha[:,None,None]*c0-r0)
   observed=direct.max((1,2));expected=alpha<=lo

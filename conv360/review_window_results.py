@@ -1,6 +1,3 @@
-"""Match all previously evaluated deadlines to the original archived predictions, then report 5 windows.
-Analysis only. No model execution. Six seeds, with the same link and endpoint joins.
-"""
 from review_tails import *
 import argparse
 S=Z/'scripts';D=Z/'results/analysis/review/bench'

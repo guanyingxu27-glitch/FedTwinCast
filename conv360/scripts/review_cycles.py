@@ -1,14 +1,9 @@
-"""Paired sequential measurement on actual recorded v13–v24 CellReplay radio input.
-No class labels, old decisions or current mask enter formation of a packet plan.
-All recorded cycles, incl. slow cases, are kept. No throughput extrapolation.
-"""
 from review_kernel import *
 from cellular import decodewire
 import feedback as f
 import review_kernel as kr
 ST=Path('/dev/shm/ftc-verify-input')
 def group_ack(a):
- # Only v1 through v12. Public side information parsed from the ACK frames.
  raw,frames,_,ws,digits,_=f.path_col(a.transpose(1,0,2))
  prev=[24]+[0]*131
  widths=[];messages=[];parts=[];q=1;z=0;cap=256**98
@@ -21,7 +16,6 @@ def group_ack(a):
  assert len(frames)==12 and max(map(len,parts))==0
  return z,f.byte_width(q),widths,messages,parts,cap
 def release(old,seed,panel,bank,e,prior,masks,sz):
- # Recreate the original v1–13 plaintexts. No actual bitmap for v13 or later is provided to the initializer.
  original=b.History(bank,b.CFG,prior)
  frames=[];history=[];older=group_ack(masks[:,:12]);known=[]
  for t in range(1,14):
@@ -31,7 +25,6 @@ def release(old,seed,panel,bank,e,prior,masks,sz):
   frames.append(base)
  rep=[];n=24;gen=time.perf_counter_ns;st=None
  for t in range(14,25):
-  # The ACK carries the bitmap of t-1 (v13 also completes old-history recovery).
   stamps=[gen()]
   last=f.observation(masks[:,t-2],t-1)
   raw=f.pack_vector(last,1024).to_bytes(30,'little')
@@ -50,7 +43,6 @@ def release(old,seed,panel,bank,e,prior,masks,sz):
   known.append(fresh)
   hist=ALL[np.asarray(known).T].astype('i4')
   stamps.append(gen())
-  # One-time full reconstruction after switch, then one new observation per release.
   if t==14:
    st=b.initial(n,bank)
    for j,wire in enumerate(frames):

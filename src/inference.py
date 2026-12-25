@@ -1,4 +1,3 @@
-"""Held-out predictions for frozen decisions. No labels or test metrics flow back to selection."""
 from cellular import *
 import torch
 from last_block import Last,gpu

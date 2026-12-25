@@ -1,6 +1,3 @@
-"""Apply matched delivery policies to reliable Full B releases ending at the locked cohort horizon.
-All nine matched controls use the same original target and link realization for each release.
-"""
 from original import *
 import iv, fcntl,copy
 from broadcast import ALL,orig,links,pre_prior,Packet,wb,RHO
@@ -80,7 +77,6 @@ def testpanel(ti,model,plan,ref,evalset,A,head,receipts,cells):
     plans[j]=Packet.parse(alt,t)
     if j==4:old=Packet.parse(orig0,t)
     sigs[j]=digest_bits(frames)
-  # The other schemes have their own preregistered masks and receive no input from these choices.
   actual=observed[:,t-1]
   history.append(packet)
   if t==13:notes=list(recovered.transpose(1,0,2))

@@ -1,7 +1,3 @@
-"""Delivery stress test. Cap is the cost of 360 FP16 SB rounds.
-The strongest test peer is reselected in each paired sample. Test observations
-never enter the per-method validation rate locks. No GPU code required.
-"""
 from paired_accuracy import *
 from checkpoint_check import early,read_one,locate
 units=['ffa','flex','rot','fedex','fedotab','fedsb']
@@ -12,7 +8,6 @@ def report(z,x,t,m,b,extra):
  assert z['wire'].shape==(n,2) and (np.char.str_len(z['wire'])==64).all()
  if m=='fedex':assert np.array_equal(z['wire'][:,0],z['wire'][:,1])
  assert np.allclose(z['rates'],z['rate']*fractions(n,False),rtol=3.e-14,atol=0.)
- # Derive every fragment from the number of scalars. No operational code is reused.
  dim=1536 if x=='q15' else 2048
  k=SPEC[t][0]
  first=[4*(dim*(k+2)+k+32*(dim+2048)),extra]
@@ -25,7 +20,6 @@ def report(z,x,t,m,b,extra):
  src={'ffa':B,'fedsb':count(1024)}.get(m,A+B)
  uf=np.full(n+1,src,dtype='i8')
  if m=='fedotab':uf[1::2]=A;uf[2::2]=B
- # The full eight-pair delivery is needed at a FedOTAB stop.
  df=src*(8 if m in ('fedex','fedotab') else 1)
  a=np.zeros((n+1,9),dtype='i8')
  a[0,[0,4]]=(sum(first),sum(map(padded,first)))
@@ -126,7 +120,6 @@ def compare(root,out,scripts,mode,models,tasks):
   print(x,t,'verified',loaded,'/ 672',flush=True)
   if mode!='scan':assert len(amount)==1 and loaded==672
   if mode!='summary':continue
-  # Keep the previous FP16 final-window point as a separate sensitivity check.
   ceiling=next(iter(amount));shape='shaped'
   for sd in SEEDS:
    yy,p,v,b,r,h,ss,_=read_one(root,x,t,sd,'sb16')

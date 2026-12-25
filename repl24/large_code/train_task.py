@@ -1,4 +1,3 @@
-"""Remote-only corpus, representation and training workflow for FedTwinCast."""
 import os,sys,hashlib,io,csv,json,math,time,pathlib,platform,subprocess,collections
 from pathlib import Path
 os.environ.update(OMP_NUM_THREADS='2',MKL_NUM_THREADS='2',OPENBLAS_NUM_THREADS='2',TOKENIZERS_PARALLELISM='false',CUBLAS_WORKSPACE_CONFIG=':4096:8')

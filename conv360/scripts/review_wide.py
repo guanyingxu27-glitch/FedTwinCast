@@ -1,7 +1,3 @@
-"""Controlled seven-rate sensitivity for the post-review comparison.
-Validation-only jobs never load held-out query descriptors or score test rows.
-Per-task lock files name every extra held-out job, never an unrestricted test scan.
-"""
 from viewtrain import *
 import shapeopt as so
 from types import SimpleNamespace
@@ -32,10 +28,6 @@ def ready(dst):
   assert meta['secondary']==sha(eplan) and meta['sha']==sha(dst) and meta['plan']==sha(plan) and meta['selection']==sha(choices) and meta['rounds']==360
   return True
  return False
-# Supplementary standard-head runs: an all-zero 64-vector must decode to zero.
-# If an intermediate scale is zero, every possible final scale must round to zero in fp16.
-# |sum(q_j f_j)| / sum(q_j^2) <= max|f_j| because each q_j is a nonzero odd integer.
-# Recheck this for the exact affected group indices after quantization.
 zero_audit=[];subnormal_audit=[]
 @torch.no_grad()
 def defined_zero(self,y):
@@ -90,7 +82,6 @@ class Check:
   self.roster=hashfields(owner,active,batches)
   self.valid=Record(d,2,True)
   if self.test:self.fset=Record(d,1,True);self.hset=Record(d,3,True)
-  # Common warm-up and a functional test of the chosen form of the readout.
   self.diffs=self.view.demo(A,B,head)
   self.newbank=None;self.sub=None
   self.valid.evaluate(self.view,A,B,head,None)
@@ -213,7 +204,6 @@ class Check:
      G=(ai@bi).mean(0);up=[flags[0]*SZ_A+flags[1]*SZ_B]*8
      sig.append(hasher(take(G)))
      state=(A,torch.zeros_like(B),(G,))
-     # Stopping at any plotted round would deliver a full aggregate. Continue via individual fits.
      if t<n:
       La,Lb,count,error=individual_otab(La,Lb,G);otab.append([count,24-count,error])
       down=[SZ_A]*count+[SZ_B]*(24-count)

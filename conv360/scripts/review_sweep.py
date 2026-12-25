@@ -1,6 +1,3 @@
-"""Start a clean validation sweep without any of the authors' cached training runs.
-Run through tools/review.sh. Distinct directories for validation, lock and evaluation.
-"""
 from pathlib import Path
 import os,sys,json,gc,fcntl,argparse,itertools
 from contextlib import contextmanager
@@ -56,7 +53,6 @@ def validate(p,held=False):
   return int((v==y).sum()),len(y),d['sha']
 def select(steps):
  out=dict(k=steps,source=fingerprints,size=w.SZ,task=w.TASK,seed=seeds,locks={},files={})
- # All decisions depend exclusively on validation hits, with fixed tie order.
  for head in heads:
   h={}
   for method in models:

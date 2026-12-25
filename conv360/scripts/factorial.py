@@ -1,4 +1,3 @@
-"""Locked cost/accuracy attribution. No search. See FACTORIAL.txt."""
 import shapeopt as so
 from rankscan import *
 import argparse, fcntl

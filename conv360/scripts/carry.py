@@ -1,7 +1,3 @@
-"""Frozen-rate repeat of the 18 transport variants under two cost ceilings.
-Reuses lowcap.Channel, lowcap.account and the exact learner update block in lowcap.
-The only research inputs changed from the first comparison are the training seeds.
-"""
 from fresh_fit import Replication,SEEDSET
 from viewtrain import *
 import argparse,fcntl
@@ -56,7 +52,6 @@ def rerun(job,tag,key,k,dst,lock):
    else:assert torch.equal(ai,a.expand_as(ai))
    bi=tx.send(bi,b0)
    if m=='fedex':
-    # Reuse the exact upload messages. All receivers hold the preceding pair.
     a=ai.mean(0);b0=bi.mean(0)
     residual=residual+((ai@bi).mean(0)-a@b0)
     state=(a,b0,(residual,))
@@ -89,8 +84,6 @@ def rerun(job,tag,key,k,dst,lock):
    over=int(spent[8]+trial[8]+account(m,b,t+1,init)[8])
    if over<=cap:
     unit=trial
-    # Either factor may coincide exactly. Determine which was chosen by
-    # recomputing both projections for the small tie case.
     upd_a=(aa!=la).any(dim=(1,2))
     upd_b=(bb!=lb).any(dim=(1,2))
     assert not (upd_a&upd_b).any()

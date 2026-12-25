@@ -1,7 +1,3 @@
-"""Trace one complete FTC-R4+ development run from the public inputs.
-All reference hashes are read AFTER training. No peer search, validation
-selection or test examples are required. See tools/prepare.sh.
-"""
 import shapeopt as so
 from rankscan import *
 import hashlib

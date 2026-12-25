@@ -1,6 +1,3 @@
-"""Audit the adaptive single-packet upload with a fixed validation gate. Recompute scores, link costs and paired
-contrasts independently. The known x 6 rates are fixed by uncompressed validation.
-"""
 from verify import *
 from collections import defaultdict
 def joined(root,scripts,out,phase,models,tasks):
@@ -44,7 +41,6 @@ def joined(root,scripts,out,phase,models,tasks):
     for k in ['uplink','server','wire']:
      assert d[k].shape==(360,) and np.all(np.char.str_len(d[k])==64)
     raw[part]=d
-    # Batch participation, including all headers and the calibration message, must match.
     old=q['cost'];new=d['cost'];amount=np.arange(1,361)*8
     assert np.array_equal(old[:,[0,2,3,4,6,7]],new[:,[0,2,3,4,6,7]])
     assert np.array_equal(new[:,1],amount*packet) and np.array_equal(new[:,5],amount*padded(packet))
@@ -96,7 +92,6 @@ def joined(root,scripts,out,phase,models,tasks):
      for k in ['ticks','readout','roster','vy','ty']:assert np.array_equal(a[k],d[k]),k
      assert np.array_equal(a['tpred'][0],d['tpred'][0])
      scorecheck(a['ty'],a['tpred'],a['test'],SPEC[t][0])
-    # Common units throughout: pp, cross-entropy per example and bytes.
     stats=np.column_stack([100*a['test'][:,0],100*a['test'][:,1],a['test'][:,2],a['train'][:,2],100*a['valid'][:,0],a['valid'][:,2],np.vstack([[a['cost'][0,4],0,0,0,a['cost'][0,4]],a['cost'][ck[1:]-1,4:]])])
     values[nm].append(stats)
     result.append(dict(**prefix,seed=sd,method=nm,accuracy=stats[-1,0],f1=stats[-1,1],ce=stats[-1,2],train_ce=stats[-1,3],

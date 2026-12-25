@@ -1,6 +1,3 @@
-"""Leave-one-profile-out diagnostic using the same balanced held-out partition.
-Cases conditioned on both errors decreasing are descriptive, not randomized arms.
-"""
 from review_support import *
 def cells():
  v=read('shared_devices').query("panel=='balanced'").set_index(ix).sort_index()

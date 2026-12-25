@@ -1,5 +1,4 @@
 #!/bin/bash
-# Python environment must contain gmpy2 wheels or provide system GMP via pkg-config.
 set -euo pipefail
 cd /root/tmc190
 gdir="$(python -c 'import gmpy2,pathlib; print(pathlib.Path(gmpy2.__file__).parent)')"

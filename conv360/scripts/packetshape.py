@@ -1,7 +1,3 @@
-"""Validation-gated paired optimizer ablation in the ten-packet experiment.
-See SHAPE_PROTOCOL and the paired follow-up rule. The replayed plan is fixed:
-do not optimize on test, or on the 4 confirmation seeds.
-"""
 import shapeopt as so
 from rankscan import *
 import argparse, fcntl

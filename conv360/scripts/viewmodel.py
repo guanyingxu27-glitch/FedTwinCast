@@ -1,21 +1,15 @@
-"""Paired-readout LoRA. Every implementation uses the same adapter site, 
-canonical class directions and fixed input descriptors; every adaptation 
-method sees the same score function of its own effective projection matrix.
-"""
 from mview import *
 from dataclasses import dataclass
 import scipy.linalg
 from copy import copy
 @dataclass(frozen=True)
 class Branch:
- # Gain and interpolation here refer to the readout, not to packet gains.
  mix: float
  gain: float
  smooth: float=0.
  def __post_init__(self):
   assert 0.<self.mix<=1. and self.gain>=0. and 0.<=self.smooth<1.
 def mac(x,a,bt=None):
- # Apply the actual local low-rank term to all fixed class queries.
  y=x@a
  return y if bt is None else y@bt
 class Joint:
@@ -51,10 +45,8 @@ class Joint:
   else:u=(phi@bt.T)@xa.T
   if base is not None:
    if len(base)==1:
-    # FedEx residual or complete FedOTAB aggregate.
     u=u+phi@(self.code@base[0]).T
    else:
-    # The initial folded term equals the subtraction point.
     u=u+self.dev['prior'][ix]
   return z+br.gain*(u-self.dev['prior'][ix])
  def full(self,d,c,A,B,head):
@@ -92,7 +84,6 @@ class Joint:
   if R is not None:return mid.detach()
   return A.detach(),B.detach()
  def subspace(self,A,B,head):
-  # Initialization data only. Recompute for the chosen loss and prediction function.
   d=self.d
   indices=np.flatnonzero(d.meta[:,1]==0)[:1024];assert len(indices)==1024
   gap=torch.zeros(len(A),2048,device='cuda',requires_grad=True)
@@ -108,8 +99,6 @@ class Joint:
   assert np.max(abs(W@V.T-U*s[:32]))<1.e-8
   return gpu32(U),gpu32(V),float(s[:32]@s[:32]/(s@s))
  def calibration(self,bank,A,B,head):
-  # As in the original protocol. Keep the same input metric. Recompute
-  # block sensitivities for the new predictor with source probes only.
   d=self.d;gen=torch.Generator(device='cuda');gen.manual_seed(190013)
   wc=torch.zeros(8,device='cuda',dtype=torch.float64)
   src=np.flatnonzero(d.meta[:,1]==0)[:1536]
@@ -129,7 +118,6 @@ class Joint:
   return obj
  @torch.no_grad()
  def demo(self,A,B,head):
-  # Numerical test of the low-rank paths against a single materialized dense matrix.
   ix=np.flatnonzero(self.d.meta[:,1]==0)[:96]
   c=self.batch(ix);d=self.d
   D=B+.005*torch.sin(torch.arange(B.numel(),device=B.device).reshape(B.shape).float())

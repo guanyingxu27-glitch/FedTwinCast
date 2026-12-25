@@ -1,6 +1,3 @@
-"""Offline arithmetic checks, independent of model code and GPU.
-Pass a directory containing the review CSVs. No writes. No private inputs.
-"""
 from pathlib import Path
 import argparse
 if not __debug__:raise SystemExit("Enable assertions")
@@ -43,7 +40,6 @@ def paired():
  assert not u.query("method=='fedtwincast'").worse_param.any()
  g=u.groupby(keys,sort=False)
  assert (g.receiver.nunique()==24).all()
- # Worst ten percent of 24 clients includes 40% of the third client.
  w=u.acc.to_numpy().reshape(-1,24)
  assert np.all(np.diff(w,axis=1)>=-1e-10)
  v=g.agg(n=('receiver','size'),less=('decline','sum'),more=('difference',lambda d:(d>0).sum()),
@@ -67,8 +63,6 @@ def paired():
   eq(a.delta,100*(s.fewer_ftc.sum()-s.fewer_ref.sum())/len(s))
   print(q,"5G adverse cases FTC/local:",a.ftc_down,a.local_down)
 def pairs_from_counts():
- # Recompute declines from integer counts and enumerate all ordered draws,
- # independently of the multinomial-weight implementation used in analysis.
  s=t("shared_devices")
  k=['model','task','seed','link','receiver']
  a=s[(s.panel=='balanced')&(s.method=='fedtwincast')].set_index(k).sort_index()
@@ -305,7 +299,6 @@ def counts(name,d):
   for z in (a,b,c):assert not z[rows,k:].any()
  support=(a>0).sum(1);assert support.min()>0
  eq(support,d.classes)
- # If y has no examples of class j, true positives for j must be zero.
  fraction=np.divide(200.*c,np.maximum(1,a+b))
  f1=fraction.sum(1)/support
  acc=100.*c.sum(1)/a.sum(1)
@@ -389,7 +382,6 @@ def replicate_order():
   eq(y[['hi','eq','lo','hi_full','hi_all']],agg)
  print('checked each per-seed comparison against all six external procedures and Full B:',len(b))
 def multi_scores():
- # Enumerate every ordered resample rather than using compressed multiplicities.
  import itertools
  seq=np.array(list(itertools.product(range(6),repeat=6)))
  assert seq.shape==(46656,6)

@@ -1,4 +1,3 @@
-"""Multilingual intent setting. No utterance ID crosses training/calibration/testing."""
 from common import *
 MODEL=R.parent/'model'
 O=D
@@ -14,7 +13,6 @@ def build():
     with tarfile.open(p) as z:
         for loc in LOCALES:
             pool=(json.loads(r) for r in z.extractfile(f'1.1/data/{loc}.jsonl'))
-            # Never retain worker IDs or annotations.
             frames[loc]={r['id']:(r['partition'],r['intent'],r['utt']) for r in pool}
     L=frames[LOCALES[0]]
     assert all(set(f)==set(L) for f in frames.values())
@@ -22,7 +20,6 @@ def build():
     assert len(intents)==60
     seen=set();roles=collections.Counter()
     out=[];drops=collections.Counter()
-    # Do not let future labels, text or availability choose the training subset.
     for split in ['train','dev','test']:
         ids=sorted([i for i in L if L[i][0]==split],key=key)
         for nth,i in enumerate(ids):
@@ -52,7 +49,6 @@ def build():
     Z=np.array(meta,'i4')
     assert len(set(Z[:,0]))==len(Z)
     targets=np.full(len(X),-1,dtype=int)
-    # Simulated federated devices grouped by language. Balanced by size, preference skew.
     rng=np.random.default_rng(1789)
     for j in [1,2]:
         rows=np.flatnonzero((Z[:,1]==1)&(Z[:,2]==j))

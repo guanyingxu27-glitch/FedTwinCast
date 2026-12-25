@@ -1,4 +1,3 @@
-"""Frozen stress test of the effect of non-IID training assignments. See SKEW.txt."""
 from viewtrain import *
 import argparse,fcntl,math
 import shapeopt as so
@@ -164,7 +163,6 @@ class Reallocation(Paired):
      G=(ai@bi).mean(0);up=[flags[0]*SZ_A+flags[1]*SZ_B]*8
      sig.append(hasher(take(G)))
      state=(A,torch.zeros_like(B),(G,))
-     # Stopping at any plotted round would deliver a full aggregate. Continue via individual fits.
      if t<n:
       La,Lb,count,error=individual_otab(La,Lb,G);otab.append([count,24-count,error])
       down=[SZ_A]*count+[SZ_B]*(24-count)

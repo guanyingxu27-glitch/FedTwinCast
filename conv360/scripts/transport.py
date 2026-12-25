@@ -1,6 +1,3 @@
-"""Extra competitor-side compression for the capped benchmark.
-Implementation variant only. The full-precision controls remain available.
-"""
 from viewtrain import *
 import argparse,fcntl
 ROOT=DIR/'delta_transport'/SZ/TASK
@@ -46,7 +43,6 @@ class Link:
   self.h=hashlib.sha256()
   self.used=0
  def send(self,z,prev):
-  # Decode only from the transmitted byte buffer and a common reference.
   w=(z-prev).contiguous()
   if self.b==16:
    raw=take(w.half()).astype('<f2',copy=False).tobytes()
@@ -122,7 +118,6 @@ def run_one(job,m,b,k):
    else:assert torch.equal(ai,a.expand_as(ai))
    bi=tx.send(bi,b0)
    if m=='fedex':
-    # Reuse the exact upload messages. All receivers hold the preceding pair.
     a=ai.mean(0);b0=bi.mean(0)
     residual=residual+((ai@bi).mean(0)-a@b0)
     state=(a,b0,(residual,))
@@ -155,8 +150,6 @@ def run_one(job,m,b,k):
    over=int(spent[8]+trial[8]+account(m,b,t+1,init)[8])
    if over<=cap:
     unit=trial
-    # Either factor may coincide exactly. Determine which was chosen by
-    # recomputing both projections for the small tie case.
     upd_a=(aa!=la).any(dim=(1,2))
     upd_b=(bb!=lb).any(dim=(1,2))
     assert not (upd_a&upd_b).any()

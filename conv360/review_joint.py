@@ -1,20 +1,14 @@
-"""Descriptive cross-metric results for the two locked equal-search cohorts.
-A paired run is a model, task and training seed, not an independent data set.
-Use held-out scores only; never write training configuration or choose a step size.
-"""
 from pathlib import Path
 import numpy as np,pandas as pd,itertools,argparse
 from review_seed_order import external,internal
 fields=['acc','f1','ce']
 def positive(x):
- # Accuracy/F1 are in percentage points; CE uses natural logarithms.
  return x>1.e-10
 def generate(base):
  draws=np.array(list(itertools.product(range(6),repeat=6)),np.int8)
  mult=np.stack([(draws==i).sum(1)for i in range(6)],1)/6
  assert mult.shape==(46656,6)
  assert np.allclose(mult.sum(1),1.)
- # Repeated draws can share a count vector. Retain their frequencies.
  pats,weights=np.unique(mult,axis=0,return_counts=True)
  assert len(pats)==462 and weights.sum()==6**6
  obs=[];score=[];pal=['wider','repeat']

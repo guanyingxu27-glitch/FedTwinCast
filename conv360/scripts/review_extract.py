@@ -1,6 +1,3 @@
-"""Export the original input bytes and fixed proposals for an independent decision audit.
-Does not compute a candidate decision. No test texts, device identifiers or hidden states exported.
-"""
 from panels import *
 import review_sync as rk
 def create(sd,limit=15):
@@ -27,7 +24,6 @@ def create(sd,limit=15):
    e=z['events'][:,:9].copy();assert np.isfinite(e).all() and np.array_equal(e,e.astype('i4'))
    held.append(np.column_stack((np.full(len(e),i),e)).astype('u2'))
    packets.append(z['fit'].copy())
- # Ground truth and choice tags kept apart from all solver inputs. Access only AFTER computing every sign.
  tar=f.with_suffix('.stage')
  with tar.open('wb')as handle:
   np.savez(handle,wire=raw,counts=coords,truth=np.concatenate(held,axis=0),

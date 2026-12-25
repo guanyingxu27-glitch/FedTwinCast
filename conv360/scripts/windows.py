@@ -1,4 +1,3 @@
-"""Actual downlink windows for the 360-round closed loop. No synthetic mask repetition."""
 from broadcast import *
 import feedback as fb
 import csv

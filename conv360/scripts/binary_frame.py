@@ -1,18 +1,14 @@
-"""Single-packet mode adaptation. Read DUAL.txt for the fixed validation gate."""
 from rankscan import *
 import argparse, fcntl
 class BinaryChoice:
- """A rank-two, two-bit frame or a rank-four binary frame at the same rate."""
  def __init__(self,original):
   self.pair=original
   self.amount=original.amount
   assert self.amount==1184
-  # Signed coefficient words, least significant component first.
   self.states=2.*((torch.arange(16,device='cuda')[:,None]>>torch.arange(4,device='cuda')[None,:])&1).float()-1.
   self.bits=torch.arange(8,device='cuda',dtype=torch.int32)
   self.trace=[]
  def to_binary(self,z):
-  # Materialize the leading four vectors with deterministic sign convention.
   z64=z.double()
   eig,V=np.linalg.eigh(take(z64@z64.mT))
   v=V[:,:,-4:][:,:,::-1].copy()
@@ -23,7 +19,6 @@ class BinaryChoice:
   ctrl=L[:,None,:,:].transpose(-1,-2)@target
   unit=ctrl.abs().mean(-1)
   for turn in range(3):
-   # Exhaustive choice of one of 16 signed products in each column.
    basis=L[:,None,:,:]*unit[:,:,None,:]
    atoms=basis@self.states.T
    cost=(atoms.square().sum(2)[:,:,:,None]-2*atoms.mT@target)
@@ -31,7 +26,6 @@ class BinaryChoice:
    signs=self.states[which].transpose(2,3)
    if turn==2:break
    D=(unit[:,:,:,None]*signs).transpose(1,2).reshape(8,4,-1)
-   # Work with scale-normalized Gram matrices to retain stable directions.
    gram=D@D.mT
    norm=gram.diagonal(dim1=1,dim2=2).sum(1).clamp_min(1.e-18)
    g=gram/norm[:,None,None]+torch.eye(4,device=z.device)*1.e-5
@@ -40,12 +34,10 @@ class BinaryChoice:
    q=L[:,None,:,:].mT@target
    rhs=(q*signs).sum(3).clamp_min(0.)
    h=(L.mT@L)[:,None,:,:]*(signs@signs.mT)
-   # Solve a four-coordinate least-squares fit. A negative scale is folded into the signs.
    lhs=h+torch.eye(4,device=z.device)*1.e-4
    unit=torch.linalg.solve(lhs.double(),rhs.unsqueeze(-1).double()).squeeze(-1).float().abs()
   norm=L.abs().amax(1).clamp_min(1.e-16)
   col=torch.round((127.*L)/norm[:,None,:]).clamp_(-127,127).to(torch.int8)
-  # Unit scales account jointly for normalization and the code amplitude.
   scales=(unit*norm[:,None,:]).half().contiguous()
   values=(signs>0).to(torch.int32).reshape(8,1024,8)
   packed=(values<<self.bits).sum(-1).to(torch.uint8)
@@ -61,7 +53,6 @@ class BinaryChoice:
   return L@coeff.transpose(1,2).reshape(8,4,-1)
  def decode(self,data,check=False):
   indicator=(data[:,1153]&128)!=0
-  # Do not reinterpret bytes from the inactive code as half-precision values.
   zeros=torch.zeros_like(data)
   y=self.from_binary(torch.where(indicator[:,None],data,zeros))
   x=self.pair.decode(torch.where(indicator[:,None],zeros,data),False)
@@ -141,7 +132,6 @@ def run(d,mode,seed):
  feedback=np.r_[payload(full[:,:24]),np.full(336,24*41+40+30)]
  lr=PARS['rates'][tag][idx]
  com=RankPush(B,lr,sel)
- # 2 x 32 FP16 coordinates, 2 x 2048 indices, and 2 x 8 FP16 scales.
  low=com.code.low
  assert low.k==128 and low.bits==2 and low.step==4
  low.g=256

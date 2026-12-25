@@ -1,6 +1,3 @@
-"""Common target alignment and label changes on fixed 30 ms traces, without further model access.
-The complete transmitted target is a counterfactual fidelity reference, not a label oracle.
-"""
 from review_tails import *
 from review_comm import SD,benchmeta
 from review_measures import rowCI

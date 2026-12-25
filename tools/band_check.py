@@ -1,7 +1,3 @@
-"""Check realized fixed-target paths, band counts and seed contrasts under all deadlines.
-Raw events and hardware-balanced averages answer different questions.
-One unweighted event is a (seed, receiver, packet panel, post-switch release).
-"""
 from verify import *
 names=['baseline','fedtwincast','local_projection','mixed','active_bands','band_copy','band_joint']
 parser=argparse.ArgumentParser()

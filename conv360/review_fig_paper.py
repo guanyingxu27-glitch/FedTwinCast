@@ -1,4 +1,3 @@
-"""Vector lower row of Fig. 8. All six seeds paired to the original decoder."""
 from review_figures import *
 from review_tails import pct_ci
 def draw():

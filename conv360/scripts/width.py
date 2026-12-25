@@ -1,4 +1,3 @@
-"""Readout-constant accuracy versus upload bytes. Dense downlink and validation only."""
 from rankpush import *
 D0=DIR/'upload_width'/SZ/TASK
 def cases():

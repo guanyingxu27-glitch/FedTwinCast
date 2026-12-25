@@ -1,9 +1,3 @@
-"""Count strict wins against the strongest eligible peer, without pooling seeds.
-
-Every seed is a block, every method sees each test request. A tied accuracy
-does not count as a win. Dropping a method from a budget comparison is
-allowed only if an independently verified one-round cost exceeds the cap.
-"""
 import argparse,itertools,csv,math
 from pathlib import Path
 from statistics import fmean

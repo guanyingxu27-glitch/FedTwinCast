@@ -1,5 +1,3 @@
-
-# ----- R190/mask_guard.py -----
 from dataclasses import dataclass,replace
 from functools import lru_cache
 import numpy as np
@@ -16,10 +14,6 @@ def parts(H,code):
     out.flags.writeable=False
     return out
 def pick_pair(M,Y,X2,MX,YX,zero):
-    """Find a global optimum for one row's orthogonal proxy over both bytes.
-    row residual is y-l*m-(1-d)*x. M, Y, X2, MX, YX are m.m, y.m, E||x||^2,
-    m.Ex, y.Ex. Ties use the smaller first byte, then nearest-even.
-    """
     grid=np.arange(256,dtype='f8')/127.
     m,y,x,b,k=[np.asarray(w)[...,None] for w in (M,Y,X2,MX,YX)]
     n=k-b*grid
@@ -40,10 +34,6 @@ class Projected:
     center:np.ndarray
     ids:list
 def project(anchor,C,mu,cov,labels,mass):
-    """Only the 41x256 means and the within-block projected covariance are needed.
-    mu is the mean of C-X; X includes the velocity prediction.
-    cov can be None for exact, labeled, already delivered caches.
-    """
     n=len(labels);K=len(anchor.g)
     e=np.zeros((n,K,C.shape[-1]))
     spread=np.zeros((n,K,K))
@@ -65,7 +55,6 @@ def labels_of(p):
     mat=(active[:,None]==p.label)*p.weight[None]/val[:,None]
     return active,inv,mat
 def propose(anchor,p):
-    """One pooled pair per deployed receiver label and row."""
     active,inv,mat=labels_of(p)
     y=p.center
     m=anchor.m[anchor.g,anchor.i]
@@ -84,14 +73,11 @@ class Gains:
         x=z*S
         return (x*self.a).sum(-1)+((x[...,None,:]@self.b)[...,0,:]*z).sum(-1)+((x[...,None,:]@self.c)[...,0,:]*x).sum(-1)
     def utility(self):
-        # Expected gain for uniformly distributed receipt masks, for every choice S.
         diag=np.diagonal(self.b+self.c,axis1=-2,axis2=-1)
         U=bits(self.a.shape[-1])
         v=.5*self.a+.25*(diag+self.b.sum(-1))
         return (v@U.T)+.25*np.sum((U@self.c)*U,axis=-1)
     def separate(self,code):
-        # For each possible nonempty changed subset x received, minimize over
-        # unchanged packets by independent signs. Return one concrete witness.
         H=self.a.shape[-1];S=bits(H)[code]
         if code==0:return 0.,np.zeros(H),np.zeros(H)
         X=parts(H,int(code))[1:]
@@ -101,7 +87,6 @@ class Gains:
         k,i=np.unravel_index(F.argmin(),F.shape)
         return float(F[k,i]),X[i],X[i]+Y[k,i]
 def contributions(anchor,p,weight,pair,H=10):
-    """Compute all terms. Do not neglect interactions among rows in one packet."""
     m=anchor.m[anchor.g,anchor.i]
     ix=(p.label[:,None],anchor.g,anchor.i)
     l=anchor.lam[ix];d=anchor.delta[ix]

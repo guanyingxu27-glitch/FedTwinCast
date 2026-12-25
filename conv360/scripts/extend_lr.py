@@ -1,7 +1,3 @@
-"""Learning-rate range sensitivity. Run as a standalone process.
-Import the same Paired class with a separate output directory and signature.
-All 7 original choices, test runs and wireless locks are read-only here.
-"""
 import argparse,json,fcntl,sys,copy
 import numpy as np
 from pathlib import Path
@@ -22,7 +18,6 @@ for m,k in chosen.items():
  elif rates[k]==max(rates):idx[m]=[rates[k]*a for a in (2,4,8)]
 out=vt.DIR/'shared_range'/SZ/TASK
 out.mkdir(parents=True,exist_ok=True)
-# Single-process namespace. Keep the training and evaluation paths identical.
 vt.EX=out
 vt.vscope+=('extend_lr.py',)
 vt.PARS=copy.deepcopy(vt.PARS)

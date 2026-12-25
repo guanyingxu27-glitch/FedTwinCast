@@ -1,7 +1,3 @@
-"""Systematic erasure coding for a 32 by 32 middle matrix. The ten measured
-slots are a matched erasure experiment, not a physical-layer throughput claim.
-The first k out of ten available datagrams determine one complete update.
-"""
 import zlib,struct,hashlib,functools,numpy as np
 from rs_control import mat,invert,EXP
 fmt=struct.Struct('<4sHHHHII4s')
@@ -46,7 +42,6 @@ def received(packets,t,k):
  a=np.frombuffer(src.tobytes(),'<f4' if k==6 else '<f2',count=1024).reshape(32,32)
  return a.astype('f4')
 def dispatch(a,state,t,k,m):
- # Only the stored matrix is used to initialize a client missing a full snapshot.
  packets=frame(a,t,k)
  assert state.shape==(24,32,32) and m.shape==(24,10)
  assert ((m==0)|(m==1)).all()

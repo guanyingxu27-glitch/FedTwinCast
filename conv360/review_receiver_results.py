@@ -1,4 +1,3 @@
-"""Receiver implementation check on a single pinned CPU, matched by terminal and packet set."""
 from review_comm import *
 from itertools import product
 import sys

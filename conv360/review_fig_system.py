@@ -1,4 +1,3 @@
-"""System processing and cost, distinguishing the peak ACK, total feedback and full cost."""
 from review_figures import *
 from matplotlib.colors import ListedColormap
 Ns=[12,24,48,96]

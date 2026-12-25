@@ -1,6 +1,3 @@
-// Direct packet-space gain enclosure for the fixed binary64 inputs in reference.narrowed.
-// Build with -frounding-math -ffp-contract=off -fno-fast-math. No reassociation or FMA.
-// Only intervals of definite sign may short-circuit the original MPFR routine.
 #include <cmath>
 #include <cfenv>
 #include <limits>
@@ -11,7 +8,7 @@ struct Mode {
  fenv_t env; unsigned csr; bool ok;
  Mode():csr(_mm_getcsr()),ok(false){
    fegetenv(&env);
-   _mm_setcsr(csr & ~(0x8040u)); // gradual underflow, including input
+   _mm_setcsr(csr & ~(0x8040u));
    ok=fesetround(FE_DOWNWARD)==0 && fegetround()==FE_DOWNWARD;
  }
  ~Mode(){fesetenv(&env); _mm_setcsr(csr);}
@@ -36,10 +33,6 @@ extern "C" int itest(){
  I c=times(point(0x1p-1022),y);
  return a.lo==x&&a.hi>x&&b.hi>b.lo&&c.lo==0.&&c.hi>0.;
 }
-// Coefficients for simultaneous changes. u_i is the original packet increment, z_i
-// the packet correction. The sign convention is original error minus alternative error.
-// score = sum_{i in changed and received} [ 2 <C-X,z_i> - sum_{j received}
-//           2 <z_i,u_j> - sum_{j changed and received} <z_i,z_j> ].
 extern "C" int fillbounds(const int* group,const int* pos,const double* q,const double* A,
  const double* old_l,const double* old_d,const double* new_l,const double* new_d,
  const double* X,const double* C,const double* W,I* coef){

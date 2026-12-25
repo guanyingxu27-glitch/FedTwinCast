@@ -1,6 +1,3 @@
-"""Supplemental receiver timing. Primary reference runs in a fresh process per N and model.
-Check row-tiling of the direct numerical guard without changing the candidate search or certification.
-"""
 from review_kernel import *
 import review_kernel as kr
 from review_tile import batched,original
@@ -22,8 +19,6 @@ def audit_and_time(n,kind):
    def step(*args):
     x=batched(*args,step=8)
     if not checked:
-     # Very first, untimed warmup. Do not allocate a second full-scale copy here.
-     # Exact coefficient hashes are compared with the independently launched process.
      checked.append(fingerprint(x))
     return x
    def fingerprint(x):
@@ -35,7 +30,6 @@ def audit_and_time(n,kind):
     if not checked:checked.append(fingerprint(x))
     return x
    kr.dense_coeff=(big if kind=='base' else step)
-   # Two excluded warmups and twenty accepted repeats. Identical inputs for both implementations.
    rows,mat,plans,packet=case(sz,n,t,20,phase)
    assert len(checked)==1
    for r in rows:r.update(coefficient_sha=checked[0],variant=kind)

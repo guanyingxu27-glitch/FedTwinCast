@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Explicit local entry points. No scheduler, telemetry, downloads or silent copy of a test result.
 set -euo pipefail
 if (( $# < 4 ));then echo "usage: WORK q15|q30 massive|banking|clinc STAGE [args]" >&2; exit 2;fi
 cd "$1";test -f .fedtwincast
@@ -40,7 +39,6 @@ case "$stage" in
   python -B -m inference main ;;
  cell-data)
   python -B -m delivery "${all[@]}"
-  # These 30 ms records control the primary paired task evaluation.
   for sd in "${all[@]}";do for j in 1 4 7 10 13 16;do
     python -B -m cellular one "$sd" "$j"
   done;done

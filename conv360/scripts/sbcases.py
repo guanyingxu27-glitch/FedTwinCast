@@ -1,4 +1,3 @@
-"""Finite list of independent coded Fed-SB controls. No automatic job spawning."""
 import sys,os,subprocess,fcntl,hashlib,json,argparse
 from pathlib import Path
 C=Path('conv360')

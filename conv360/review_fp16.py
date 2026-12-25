@@ -1,4 +1,3 @@
-"""Audit tracked zero-scale events. Never treat an absent diagnostic as a zero count."""
 import numpy as np,pandas as pd,hashlib
 from pathlib import Path
 Z=Path(__file__).resolve().parent

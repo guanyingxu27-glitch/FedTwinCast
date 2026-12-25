@@ -1,7 +1,3 @@
-"""One-packet ablation. Fixed two-dimensional spectral upload with 256 entries
-per two-bit scale group. No change to broadcast, client residue, learning
-rate, ten-packet budget, selection, test inputs or server optimizer.
-"""
 from rankscan import *
 import argparse, fcntl
 tag='fedtwincast'
@@ -49,7 +45,6 @@ def run(d,mode,seed):
  feedback=np.r_[payload(full[:,:24]),np.full(336,24*41+40+30)]
  lr=PARS['rates'][tag][idx]
  com=RankPush(B,lr,sel)
- # 2 x 32 FP16 coordinates, 2 x 2048 indices, and 2 x 8 FP16 scales.
  low=com.code.low
  assert low.k==128 and low.bits==2 and low.step==4
  low.g=256

@@ -1,7 +1,3 @@
-"""Independent aggregation of the paired 360-release wireless benchmark.
-Round indices in output start at 1 (0 is initialization). Use supplied seed-level bootstrap.
-Raw harm counts and balanced task metrics deliberately have different sampling units.
-"""
 from verify import *
 import collections,sys
 parser=argparse.ArgumentParser()
@@ -45,7 +41,6 @@ groups=groups.transpose(0,2,1)
 weights=np.array([.25/(mask['hardware']==tag).sum() for tag in mask['hardware']])
 assert abs(weights.sum()-1)<1e-12 and len(set(mask['hardware']))==4
 def owners(nt):
- # Held assigns a permutation, round-robin, and drops padded requests after inference.
  order=np.random.default_rng(1789).permutation(nt)
  owners=np.empty(nt,'i4');owners[order]=np.arange(nt)%24
  assert min(np.bincount(owners))>=nt//24
@@ -103,13 +98,11 @@ def check(p,trial=False):
  z=q['loss']
  assert z.shape==(360,5,24) and np.isfinite(z).all() and z.min()>=0
  changes=z-z[:,0:1]
- # Separately rebuild the group on every receiver, then intersect the selected packets with each arrival.
  arrived=(q['on'][np.arange(360)[:,None,None],np.arange(5)[None,:,None],groups[k][:,None,:]] & packed[k].T[:,None,:])>0
  assert not np.any(changes[~arrived]) and not np.any(changes[:13])
  assert np.max(changes[:,4])<=0.
  changes=changes[13:];loss=z[13:];arrived=arrived[13:]
  assert changes.shape[0]==347
- # For all five decision rules the last-round task metrics are reconstructed from labels.
  ta,tf=scores(q['ty'],q['last'],kcls)
  owner=owners(nt)
  correct=(q['last']==q['ty']).astype('i4')

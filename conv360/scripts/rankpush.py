@@ -1,7 +1,3 @@
-"""Development uplink. Rank-revealing compression of 32 by 2048 client updates.
-A 16-bit left frame and block quantized right coordinates travel in a fixed-width
-packet. An optional private residual is kept for the next participation only.
-"""
 from uplink import *
 @dataclass(frozen=True)
 class Spectral:
@@ -20,7 +16,6 @@ class Frame:
  @torch.no_grad()
  def compress(self,z):
   assert tuple(z.shape)==(8,32,2048)
-  # Decompose the local update, without communicating example-level features.
   a=z.double()
   cov=take(torch.bmm(a,a.transpose(-1,-2)))
   eig,U=np.linalg.eigh(cov)

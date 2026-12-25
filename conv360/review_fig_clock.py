@@ -1,4 +1,3 @@
-"""Serial time, paired optimizer/barrier observations and device allocations."""
 from review_fig_cost import *
 from matplotlib.ticker import MaxNLocator, FixedLocator
 def resources():

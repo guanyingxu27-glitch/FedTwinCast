@@ -1,7 +1,3 @@
-"""Matched long-path delivery on disjoint measured downlink windows.
-Transfer the locked reliable-broadcast setting without channel-specific retuning. Five
-rules use the same forecasts and cache. Only unmodified (original) gains write that cache.
-"""
 from original import *
 from closed import Packet,transform,fit_deploy,serial,wb,RHO
 from broadcast import ALL,RULES
@@ -90,7 +86,6 @@ class Radio:
      assert sum(len(u)+28 for u in bits)==8432
      if k==4:basepkt=Packet.parse(start0,t)
    else:basepkt=old;unresolved.append(0)
-   # Current observations enter only after the fits and wire choices are committed.
    history.append(old)
    mask=actual[:,t-1]
    if t==13:seen=list(recovered.transpose(1,0,2))

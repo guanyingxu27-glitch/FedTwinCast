@@ -1,14 +1,8 @@
-"""Paired curves for the article. Every marker is an observed checkpoint.
-Use the expanded grid of six external methods and constant blue for FTC.
-The nominal comparisons, factor averaging and full calibration study are
-retained in the experimental atlas. This code only reads audited tables.
-"""
 import dossier as d
 from dossier import FTC
 def build():
  d.ALT=[m for m in d.METH if m!='avg']+['low','shaped']
  assert d.ALT==['ffa','flex','rot','fedex','fedotab','fedsb','right','fedtwincast','low','shaped']
- # The three related configurations have different markers and line styles.
  d.K['fedtwincast']=(FTC,'D',(0,(5.,1.65,1.1,1.65)),'FedTwinCast',FTC,'')
  d.K['low']=(FTC,'>',(0,(2.1,1.85)),'FTC-R4',FTC,'///')
  d.K['shaped']=(FTC,'o','-','FTC-R4+',FTC,'//')

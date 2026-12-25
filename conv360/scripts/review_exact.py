@@ -1,7 +1,3 @@
-"""Independent enumeration at frozen binary64 operands. Only shared wire/target/test inputs.
-No import of the original encoder, candidate engine or reference scorer.
-The old labels are read for scoring only after ALL checks on this input have finished.
-"""
 import os,sys,time,ctypes as ct,numpy as np,hashlib,json,struct,zlib,resource
 from pathlib import Path
 from fractions import Fraction as Fr
@@ -27,9 +23,6 @@ def decide(X,T,w,g,p,q,a,theta,trial):
  assert rc==0 and np.all((bad>0)==(first>=1))and np.all(bad<1024)and np.all(first<1024),rc
  return bad,first,bits
 def toy():
- # Cross-check exact arithmetic against direct Fraction decoding. Four active
- # packets, two sharing a block and one containing multiple records. Other six
- # packets have zero payloads, so each mask is replicated 64 times.
  for sd in range(9):
   rng=np.random.default_rng(891+sd)
   x=np.zeros((8,32,256));t=x.copy();w=rng.uniform(.3,2,8)
@@ -117,7 +110,6 @@ def drive(name,pilot=False):
  with np.load(src,allow_pickle=False)as data:
   global FRAMES
   FRAMES=[unpack(k,t,data['counts'])for t,k in enumerate(data['wire'],1)]
-  # Only the identifiers are inputs: link, version, group and changed packet indices.
   key=data['truth'][:,:4].astype(int);target=data['target'];w=data['weight'];obs=data['received'];fits=data['fits']
  if pilot:key=key[(key[:,0]==0)&(key[:,1]==14)]
  H=len(key);assert len(np.unique(key,axis=0))==H

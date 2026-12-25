@@ -1,4 +1,3 @@
-"""No fitting. Summaries cluster random seeds rather than treating versions as iid."""
 from review_clients import *
 import itertools,functools
 from math import factorial
@@ -75,7 +74,6 @@ def main():
  assert np.isfinite(d['delta_min']).all() and not d.duplicated(INDICES+['method']).any()
  allinfo=expand(d);byseed=summarize(d,SETTINGS+['seed','method'])
  dif=compare(d)
- # Cross-verify every printed accuracy at 30 ms to its last decimal place.
  check=allinfo.query("panel=='cell' and model=='q15' and deadline==30 and version==24")
  cols=['massive','clinc','banking']
  ms=['baseline','local_projection','svd_rs','mtdc_rs','tq_mse','fedtwincast','complete']

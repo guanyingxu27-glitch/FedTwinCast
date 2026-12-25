@@ -1,5 +1,3 @@
-
-# ----- R190/dual_gain.py -----
 from functools import lru_cache
 from bisect import bisect_right
 from math import prod
@@ -42,8 +40,6 @@ class Book:
         self.byte_index.extend((k,k+1) for k in range(int(zero),self.bytes,2))
         assert total<=self.cap and (y==16 or self.radius>=1)
     def costs(self,old,new):
-        # Every edit belongs to a whole previous-label decision. Distances
-        # count pairs. A secondary prefix code charges byte differences.
         d=new.astype('i4')-old
         d=(d+128)%256-128
         z=2*abs(d)-(d<0)
@@ -126,7 +122,6 @@ def choose(active,old,new,score,y=15,rice=True):
     a=book(len(active),int(0 in active),y)
     valid=a.feasible(old,new,rice)
     assert valid[0] and (valid[a.mask.sum(1)<=a.radius]).all()
-    # Choose the larger subset index on exact ties, independent of outcomes.
     value=a.mask@score
     i=len(valid)-1-int(np.where(valid,value,-np.inf)[::-1].argmax())
     assert value[i]+1.e-8>=a.radius/len(active)*sum(score)

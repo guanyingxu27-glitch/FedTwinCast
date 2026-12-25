@@ -1,14 +1,9 @@
-"""Conditional replay: if stored service times were unchanged under a delayed start,
-roll forward all unfinished work. No additional network delays are claimed as observations.
-"""
 from review_tails import *
 def main():
  keys=['model','task','seed','link']
  d=read('cycles').sort_values(keys+['version']).reset_index(drop=True)
  t=d.cycle_ms.to_numpy().reshape(-1,11)
  assert t.shape==(216,11)and np.array_equal(d.version.to_numpy(),np.tile(np.arange(14,25),216))
- # For each suffix ending in j, its average work plus constant unobserved
- # delay must be strictly below the period. This is equivalent to FIFO.
  limits=np.empty_like(t)
  for j in range(11):
   limits[:,j]=1000-np.stack([t[:,k:j+1].mean(axis=1)for k in range(j+1)]).max(axis=0)

@@ -1,4 +1,3 @@
-"""Trace propagation plus a sequential compute budget (not a physical latency)."""
 from review_comm import *
 import itertools
 def cycles():
@@ -20,7 +19,6 @@ def cycles():
  assert len(q)==2376 and q.ack_version.eq(q.version-1).all() and not q.duplicated(['model','task','seed','link','version']).any()
  np.testing.assert_allclose(q[parts].sum(axis=1),q.total_cpu)
  radio=pd.read_csv(A/'cell_feedback_trace.csv').query("deadline==30")
- # tau+1 is the version of the fresh bitmap. v13 response is keyed by request after v12.
  radio['link']=3*radio.panel+1;radio['ack_version']=radio.tau+1
  q=q.merge(radio[['link','ack_version','complete_ms','last_feedback']],on=['link','ack_version'],how='left',validate='many_to_one')
  assert q.complete_ms.eq(30+q.last_feedback).all()

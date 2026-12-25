@@ -1,4 +1,3 @@
-"""Held training seeds with a fixed, previously selected step per head and method."""
 from review_figures import *
 from review_fig_grid import panes
 import matplotlib.ticker as mt

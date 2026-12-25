@@ -1,6 +1,3 @@
-"""On what receiver deliveries does each rule actually change the deployed right factor?
-Post-treatment descriptive decomposition only; no new selection or causal reweighting.
-"""
 from review_tails import *
 from review_comm import SD,benchmeta
 F='fedtwincast'
@@ -22,7 +19,6 @@ def fingerprints():
  assert len(q)==51840 and not q.duplicated(ix+['method']).any()
  return q
 def confidence(z):
- # Matched seed bootstrap with replacement; ratio of device totals for each resample.
  wt,count=weights(6)
  vals=wt@z[['fewer_ftc','fewer_ref','cases']].to_numpy()
  a=100*(vals[:,0]-vals[:,1])/vals[:,2]

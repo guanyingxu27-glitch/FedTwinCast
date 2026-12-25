@@ -1,7 +1,3 @@
-"""Matched QKV or Q adaptation, full-duration development-only pilot.
-Rows t=336:6:360 on validation, no access to held outputs. The only trained
-quantity is still the right factor. Complete delivery first to isolate training.
-"""
 from mview import *
 DROOT=C/'analysis'/'probe_fit'/SZ/TASK
 def score_pair(d,c,A,B,head,cache,ids):

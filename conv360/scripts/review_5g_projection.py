@@ -1,6 +1,3 @@
-"""Re-evaluate the unmodified local projection control on the 3B gNB panels.
-Reuse only the same pre-existing broadcast datagrams, not a re-fitted generator.
-"""
 from inference import *
 import review_sync as audit
 import sys,os,gc,time

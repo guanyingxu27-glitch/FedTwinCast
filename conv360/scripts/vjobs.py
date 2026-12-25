@@ -1,7 +1,3 @@
-"""Run a finite partition of the verification, training or wireless benchmark.
-File locks only exclude duplicate work across manually launched GPU workers.
-No sleep loop. Jobs with unavailable inputs or an active lock are skipped.
-"""
 from pathlib import Path
 import hashlib,json,os,sys,time,subprocess,fcntl,argparse
 R=Path('/root/tmc190')
@@ -32,8 +28,6 @@ if args.phase=='val':
   for k in (args.idx if mm=='fedtwincast' else [None]):
    for seed in args.seeds:
     for pair in packs:
-     # Quick methods amortize process startup by doing one seven-rate sweep.
-     # Keep per-method locks disjoint between workers.
      jobs.append((pair,seed,mm,k))
 elif args.phase=='held':
  for seed in args.seeds:

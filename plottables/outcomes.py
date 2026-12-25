@@ -1,4 +1,3 @@
-"""Per-training outcomes. Every glyph is a real paired run, never a smoothed rate."""
 from impact import *
 def observe():
  f=figure(3.985)
@@ -37,7 +36,6 @@ def changes():
    ['Six baselines','Including controls','FTC-R4+','Matched step'],fetch,
    'Accuracy difference at 360 rounds (percentage points)',2.104)
 def gateplot():
- # Each set of six points is a paired check on the validation data.
  ds=['orientation_dev_grid','orientation_paired_grid']
  dev=query(ds[0]);meta=query(ds[1]);assert len(meta)==1 and dev[0]['spec']==meta[0]['spec']
  f=figure(2.426)

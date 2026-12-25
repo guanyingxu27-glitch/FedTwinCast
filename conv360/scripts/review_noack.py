@@ -1,4 +1,3 @@
-"""Fork the work copy from an independently open-loop packet stream. No test selection."""
 from review_equal import *
 import review_equal as eqrun,hashlib
 import closed as receiver

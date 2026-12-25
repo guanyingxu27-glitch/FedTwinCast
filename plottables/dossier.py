@@ -1,6 +1,3 @@
-"""Vector figures derived from audited comparison tables.
-All axes use physical inches, TNR 8.5--10 pt. Each series has CSV provenance.
-"""
 from viz import *
 import viz as base
 from matplotlib.ticker import MaxNLocator,FuncFormatter
@@ -32,8 +29,6 @@ def plain(ax):
  ax.tick_params(axis='both',labelsize=8.25)
  ax.set_axisbelow(True)
 def end(f,n):
- # Detect a wide tick label encroaching on the adjacent panel, even when
- # there is no neighbouring text at that precise height.
  f.canvas.draw();rn=f.canvas.get_renderer()
  warnings=[]
  for index,a in enumerate(f.axes):
@@ -80,7 +75,6 @@ def explainer():
   cap(f,p,nx+.84,names,.083,9.3)
  end(f,'attribution')
 def learner(var='test_acc',name='learning',limited=False,paper=False,extra=False):
- # Synchronous checkpoints. A logarithmic display of 1 + round separates early trials.
  short=paper and var=='train_ce'
  fig=figure((2.68 if short else 3.116) if paper else 3.53)
  methods=MN if not limited else ['right','fedex','rot','flex','fedsb','fedtwincast','low']
@@ -116,7 +110,6 @@ def learner(var='test_acc',name='learning',limited=False,paper=False,extra=False
     assert np.all(v>0)
     lines.extend(v)
     style=sty(m,j)
-    # Sparse staggered markers at recorded checks, distributed over the plotted x-axis.
     g=np.log1p(r)/np.log(361.)
     ticks=np.array([.178,.384,.592,.794,.948])+((j*7)%10-4.5)*.014
     style['markevery']=sorted(set(int(abs(g-x0).argmin()) for x0 in ticks if x0<1))
@@ -144,7 +137,6 @@ def learner(var='test_acc',name='learning',limited=False,paper=False,extra=False
  end(fig,name)
 
 def forest(protocol,method='fedtwincast',metric='acc'):
- # The six named controls come first. Zero is the common null effect.
  source='paired_'+protocol+'_contrasts'
  ref=['ffa','flex','rot','fedex','fedotab','fedsb','avg','right']
  if protocol=='cap':ref.append('fedtwincast')
@@ -228,7 +220,6 @@ def band_plot():
 
 
 def commonrounds(hold='plateau',level=90,extra=False):
- # Separate stationarity from achieving a useful validation target.
  assert hold in ['plateau','target','cost']
  src='quality_plateau' if hold=='plateau' else 'quality_entry'
  col={'target':'sustained','plateau':'stable','cost':'total'}[hold]
@@ -272,7 +263,6 @@ def commonrounds(hold='plateau',level=90,extra=False):
   if hold=='cost':ticks=[0,1,2,3];dx=.16
   elif hold=='target':ticks=[0,90,180,270,360];dx=20
   else:ticks=[120,180,240,300,360];dx=18
-  # An empty last category is hidden after evaluating all panels.
   ax._sites=(ticks,dx)
  for ax in f.axes:
   ticks,dx=ax._sites
@@ -398,8 +388,6 @@ def wirebench(mode='original'):
 
 
 def frontier(sensitivity=False):
- # One dot per architecture and task; all intervals use paired seed and
- # test-example resampling with a new maximum inside every draw.
  data0=['paired_original_envelope', 'paired_shared_envelope','augmented_cap_envelope']
  modes=['fedtwincast','fedtwincast','low']
  names=['Original readout','Shared readout','Total byte limit']

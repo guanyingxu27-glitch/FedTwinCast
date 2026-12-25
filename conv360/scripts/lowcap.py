@@ -1,14 +1,9 @@
-"""Cost-indexed delivery at the 360-round SB16 cap. See LOWCAP.txt.
-Absolute FP32 transport and absolute middle-matrix FP16 retain their original
-mean updates. Extra block-Q4 and FP16 dense transports share transport.Link.
-"""
 import transport as original
 from viewtrain import *
 import argparse,fcntl
 ROOT=DIR/'narrow_cap'/SZ/TASK
 CFG=['ffa','flex','rot','fedex','fedotab','fedsb']
 def feasible(m,b):
- # A single final broadcast of the participants' factors is compulsory for these two.
  if m in ('fedex','fedotab') and b==32:
   need=comm([],[SZ_AB]*8,[8*SZ_AB])[8]
   room=comm([SZ_AB],[],[])[4]+360*19440
@@ -120,7 +115,6 @@ def run_one(job,m,b,k):
    else:assert torch.equal(ai,a.expand_as(ai))
    bi=tx.send(bi,b0)
    if m=='fedex':
-    # Reuse the exact upload messages. All receivers hold the preceding pair.
     a=ai.mean(0);b0=bi.mean(0)
     residual=residual+((ai@bi).mean(0)-a@b0)
     state=(a,b0,(residual,))
@@ -153,8 +147,6 @@ def run_one(job,m,b,k):
    over=int(spent[8]+trial[8]+account(m,b,t+1,init)[8])
    if over<=cap:
     unit=trial
-    # Either factor may coincide exactly. Determine which was chosen by
-    # recomputing both projections for the small tie case.
     upd_a=(aa!=la).any(dim=(1,2))
     upd_b=(bb!=lb).any(dim=(1,2))
     assert not (upd_a&upd_b).any()

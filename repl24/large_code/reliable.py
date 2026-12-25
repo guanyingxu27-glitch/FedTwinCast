@@ -1,5 +1,3 @@
-"""Reliable-link rights. Validation and test are separate phases.
-Binary32 payloads are counted independently of a like-for-like datagram estimate."""
 from closed import *
 ALGS=['right','fedtwincast','fedex','fedotab','fedsb']
 REF_RATES={'right':.004,'fedtwincast':.004,'fedex':.0005,'fedotab':.0001,'fedsb':.0005}
@@ -32,8 +30,6 @@ def right(d,config,validation,seed,method,opt):
  server=Server(B,lr);prev=B
  allrecv=np.ones((24,24,10),'i4')
  if method=='fedtwincast':
-  # The reliable run controls the delivery channel. The public prior is estimated
-  # from a separate lossless calibration sequence. Future training examples never used.
   prior=b.smooth_prior(np.full((24,400),10,'i4'))
   wire=Causal(bank,prior,allrecv)
   feedback=payload(allrecv)

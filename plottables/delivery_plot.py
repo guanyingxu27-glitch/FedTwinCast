@@ -1,4 +1,3 @@
-"""Budget delivery. Combine both arms only if scheduled endpoints and decoded data coincide."""
 from impact import *
 FAMILIES=P0+['shaped']
 DISPLAY=['FFA-LoRA','FlexLoRA','FedRot-LoRA','FedEx-LoRA','FedOTAB','Fed-SB','FTC-R4+']
@@ -10,7 +9,6 @@ def best(src,x,t,cohort,tag,m,k):
  assert len(rows)==(1 if m=='shaped' else 3)
  return (min if k=='ce' else max)(rows,key=lambda a:float(a[k]))
 def raw(cohort,k):
- # Rows are paired within a model and task; the x domain is common in each column.
  f=figure(3.83)
  v0='strong_methods'if cohort=='initial'else'fresh_scores'
  v1='delivery_methods'

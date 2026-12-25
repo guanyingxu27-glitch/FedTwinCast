@@ -1,6 +1,3 @@
-"""Audit nested grid treatment and report sensitivity of readout contrasts.
-Plots of the validation-selected peer are kept apart from the ex post best test mean.
-"""
 from review_measures import *
 def get(n):return pd.read_csv(RT/(n+'.csv'))
 def validate():
@@ -18,7 +15,6 @@ def validate():
   select['outer']=select.lr_index.isin([k-2,k-1])
   select['grid']=k
   ranks.append(select.groupby(['grid','head','method'],as_index=False).agg(selected=('rate','size'),boundary=('outer','sum')))
-  # sum of test mistakes, per-run validation winner and all means kept intact
   for h,part in r.groupby('head'):
    for method,z in part.groupby('method'):
     assert len(z)==6
@@ -57,7 +53,6 @@ def validate():
  print(a.groupby(['grid','head']).boundary.sum().to_string())
  print(b[['grid','head','method','validation_gap','validation_gap_wins','gap','gap_wins','gap_above','gap_below']].round(3).to_string(index=False))
 def reuse():
- # Equal settings in either search must point to the same held-out predictions.
  ks=['model','task','method','head','seed','rate']
  a=get('equal_seeds').merge(get('wider_seeds'),on=ks,suffixes=('','0'),validate='one_to_one')
  for z in ['acc','ce','f1','wire_B','sha']:assert (a[z]==a[z+'0']).all()

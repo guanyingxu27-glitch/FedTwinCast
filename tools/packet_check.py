@@ -1,6 +1,3 @@
-"""Locked packetized follow-up to shape_check. Read development records only
-until the validation gate is met. Compare against both matched-rate identity
-and the originally selected compressed-uplink method. Report every cell."""
 from shape_check import get,table,sha
 from verify import SPEC,scorecheck,padded,readz
 import numpy as np, argparse, itertools, hashlib
@@ -35,8 +32,6 @@ def check(root,out,phase):
   else:
    assert (q['arm'],q['rate'],q['rule'])==(m,rate,rule)
    assert q['plan']=='8f648a72404c1918113f6da683d3adb2d4a54dd7b718269043dca117f42ebedb'
-   # The fixed study plan is embedded for reproduction. A fresh run may have
-   # different hashes; the selected rule and every rate must still agree.
   assert not {'test','train','tce','ty','tpred'}.intersection(z)
   assert np.array_equal(z['ticks'],[336,342,348,354,360])
   scorecheck(z['vy'],z['vpred'],z['valid'],SPEC[t][0])
@@ -50,7 +45,6 @@ def check(root,out,phase):
   assert np.array_equal(cost[:,5],a*8*padded(2560))
   assert np.array_equal(cost[:,6],a*8432)
   assert np.array_equal(cost[:,8],cost[:,4:8].sum(1)) and cost[-1,7]==12*1031+348*1054
-  # Load only manifest-backed, non-test variables when checking the reference.
   ref=root/'paired'/x/t/'val'/f'fedtwincast_{seed}_0.npz'
   assert get(ref.with_suffix('.json'))['sha']==sha(ref)
   pilot=readz(ref)

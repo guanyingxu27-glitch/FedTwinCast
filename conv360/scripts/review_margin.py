@@ -1,4 +1,3 @@
-"""Score margins on archived evaluation requests; never accessible to the selector."""
 from review_shared import *
 def loss(x,y):
  z=x-x.max(axis=1)[:,None]

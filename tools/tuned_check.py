@@ -1,4 +1,3 @@
-"""Check the fixed server optimizer menu, its selection receipts, end-to-end training and matched comparisons."""
 from verify import *
 from collections import defaultdict
 PRIOR=[0,.004,.004,.012,.008,.012,.016]
@@ -86,7 +85,6 @@ def joined(root,scripts,out,phase,models,tasks):
     for k in ['uplink','server','wire']:
      assert d[k].shape==(360,) and np.all(np.char.str_len(d[k])==64)
     raw[part]=d
-    # Batch participation, including all headers and the calibration message, must match.
     old=q['cost'];new=d['cost'];amount=np.arange(1,361)*8
     assert np.array_equal(old[:,[0,2,3,4,6,7]],new[:,[0,2,3,4,6,7]])
     assert np.array_equal(new[:,1],amount*packet) and np.array_equal(new[:,5],amount*padded(packet))
@@ -118,7 +116,6 @@ def joined(root,scripts,out,phase,models,tasks):
      scorecheck(a['ty'],a['tpred'],a['test'],SPEC[t][0])
      if nm=='single' and best==0:
       for key in ('wire','uplink','cost','tpred','valid'):assert np.array_equal(a[key],d[key])
-    # Common units throughout: pp, cross-entropy per example and bytes.
     stats=np.column_stack([100*a['test'][:,0],100*a['test'][:,1],a['test'][:,2],a['train'][:,2],100*a['valid'][:,0],a['valid'][:,2],np.vstack([[a['cost'][0,4],0,0,0,a['cost'][0,4]],a['cost'][ck[1:]-1,4:]])])
     values[nm].append(stats)
     result.append(dict(**prefix,seed=sd,method=nm,accuracy=stats[-1,0],f1=stats[-1,1],ce=stats[-1,2],train_ce=stats[-1,3],

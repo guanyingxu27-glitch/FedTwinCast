@@ -1,7 +1,3 @@
-"""Development experiment on the cost and information retained in uploads.
-Runs only on the calibration, adaptation and validation partitions. The full
-right factor is delivered so that training is the only source of differences.
-"""
 from uplink import *
 import sys,itertools
 D0=DIR/'upscan'/SZ/TASK

@@ -1,5 +1,3 @@
-"""CellReplay matched-budget fixed releases. Save the actual source datagrams,
-selected codes and per-update errors. Raw input hashes and feedback are kept separately."""
 from delivery import *
 import local_projection as lp
 from collections import Counter
@@ -12,7 +10,6 @@ def decodewire(blob):
  assert start==len(blob)
  return out
 def ordinary_frame(raw,t):
- # Check archive reconstruction.
  return Packet.parse(decodewire(raw),t)
 def local_bytes(frames,C,t):
  codes,_=lp.make_codes(lp.grouped(frames,t),C)
@@ -59,9 +56,7 @@ def cell_case(job):
    for no,el in enumerate(opts):applied[no,d.labels]=el[3]
    code.append(applied)
    if t in REPORT_V:wire1.append(np.stack([np.frombuffer(b''.join(o[2]),'u1') for o in opts]))
-   # Store nonempty groups and their pre-selection candidates to permit a fixed-candidate permutation audit.
    groupsummary.extend([[t]+g for g in d.hist])
-  # Trial decisions are sealed. Only now the receiver obtains the next bitmap.
   actual=mask[:,t-1]
   before=st
   st=raw.forward(st,actual);pkt.append(raw)
@@ -86,8 +81,6 @@ def cell_case(job):
  assert used<=24*9584
  writer(path,wire=wire,wire2=wire1,fit=fit,choice=code,loss=measure,labels=qs,
   groups=groupsummary,projection=stats,methods=RULES+['local_projection'],bytes=np.array([used]*5+[24*8432]))
- # The no-feedback local projection uses the identical open-loop original source,
- # with a 16-bit side value packed in each independent row.
  result=dict(task=TASK,seed=int(seed),panel=int(panel),trace=str(radio['tag'][panel]),ms=int(radio['deadline'][panel]),
    sec=time.perf_counter()-clock,sha=pdigest(path),feedback=pdigest(historyfile),metrics={k:float(v) for k,v in validation.items()})
  dump(stamp,result)

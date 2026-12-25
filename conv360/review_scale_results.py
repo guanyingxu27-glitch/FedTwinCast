@@ -1,7 +1,3 @@
-"""Computational load and finite feedback timing.
-Single pinned core on the given TMC replay node. Peak RSS is a process
-high-water mark; do NOT subtract the two variants to infer per-tensor costs.
-"""
 from review_comm import *
 from itertools import product
 S=[12,24,48,96]

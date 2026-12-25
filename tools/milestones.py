@@ -1,6 +1,3 @@
-"""Validation-only patience, common target and egress costs at attainment.
-A model can stabilize at a poor accuracy. Do not rank models solely by stationarity.
-"""
 from verify import *
 def milestones(raw,xx,tt,out):
  panel=[];stats=[];wdata=[]

@@ -1,4 +1,3 @@
-"""Qwen2.5 last block with a single rank-32 LoRA on Q. Computes only final-query output."""
 from common import *
 from pathlib import Path
 import struct
@@ -8,8 +7,6 @@ torch.set_num_threads(2)
 DEVICE=os.environ.get('R190_DEVICE','cuda')
 def gpu(a,dtype=None):return torch.as_tensor(a,device=DEVICE,dtype=dtype)
 def layer_weights():
-    # Avoid mapping the entire 3B model on a workstation with a small commit margin.
-    # The original model file and digest are unchanged. Only read the selected BF16 tensors.
     with (MODEL/'model-00002-of-00002.safetensors').open('rb') as f:
         h=struct.unpack('<Q',f.read(8))[0]
         assert 0<h<64*1024**2
@@ -50,8 +47,6 @@ class Last:
         base=F.linear(x,self.bin['qkv.weight'],self.bin['qkv.bias'])
         return dict(x=x,q=base[row,pos,:H],kv=base[:,:,H:],res=h[row,pos],pos=pos,y=gpu(self.meta[ind,3],torch.int64))
     def forward(self,b,z,B,init=False):
-        # Each batch sorted into equal-size groups. Each group uses its own B.
-        # Adapt only Q; keys and values are frozen.
         n=len(z);w=self.bin;pos=b['pos'];ix=torch.arange(n,device=DEVICE)
         if B.ndim==2:B=B[None]
         g=len(B);assert n%g==0
@@ -106,4 +101,3 @@ def validate():
         truth.append(rel)
     write_stats(O/'last_check.json',dict(relative=truth,torch=str(torch.__version__)))
 if __name__=='__main__':validate()
-

@@ -1,7 +1,3 @@
-"""Reconcile the post-review grid with its fixed protocol and source manifests. No fitted scores.
-A physically distinct run is identified by size/task/head/seed/algorithm/rate.
-Selected and fixed comparisons reuse the same run when those rates coincide.
-"""
 from pathlib import Path
 import argparse,itertools,io,hashlib,json
 import numpy as np,pandas as pd

@@ -1,4 +1,3 @@
-"""Check whether arithmetic batching changes any coefficient or decision. Does not select a new model."""
 from review_kernel import *
 import review_kernel as krn
 import reference,dataclasses
@@ -6,7 +5,6 @@ from types import SimpleNamespace
 from quadratic import Gains
 original=krn.dense_coeff
 def batched(rec,pred,C,w,ix,r,L,D,inv,pr,step):
- # Every packed bound and correction is computed per distinct history. Slice only that axis.
  out=[]
  for j in range(0,len(ix),step):
   sl=slice(j,j+step)

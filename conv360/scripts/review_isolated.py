@@ -1,6 +1,3 @@
-"""Independent repetition after other TMC training workers exit. Reverse AB/BA order.
-No extrapolation to a dedicated physical machine. No control over unrelated host tenants.
-"""
 from review_overlap import *
 import subprocess
 import review_overlap as ov

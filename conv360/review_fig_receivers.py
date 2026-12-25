@@ -1,4 +1,3 @@
-"""Same test shards on two link panels and one-process receiver timings."""
 from review_figures import *
 def links():
  s=read('channel_response');kl=['cell','gnb']

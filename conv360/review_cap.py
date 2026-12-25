@@ -1,6 +1,3 @@
-"""Reconcile the 18 settings and the inner-family affordability contrasts.
-Sensitivity over the original six paired seeds conditional on the held-out request panels.
-"""
 from review_measures import *
 def tab(n):return pd.read_csv(RF/(n+'.csv'))
 def spread(a,keys):

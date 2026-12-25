@@ -1,4 +1,3 @@
-"""Local phase-aware access. Future score data never exposed by default."""
 import os
 os.environ["OPENBLAS_NUM_THREADS"]="2";os.environ["OMP_NUM_THREADS"]="2";os.environ["MKL_NUM_THREADS"]="2"
 from stream_data import R,D,O,np,sha,json,save,write_stats

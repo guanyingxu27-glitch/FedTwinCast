@@ -1,6 +1,3 @@
-"""Replication on new training seeds using only prior seven-rate validation decisions.
-Run without arguments only when complete; --audit does not report performance.
-"""
 from review_wide_seal import *
 from review_measures import multiple,dsummary,bootmax,rowCI,metrics,early
 from math import comb
@@ -130,7 +127,6 @@ def agg(d,prior):
  assert len(g)==6
  v=g.interaction.to_numpy()
  u=multiple(v)
- # Direct reference on the 64 equally likely strict sign patterns under the null.
  assert np.abs(v).min()>1e-9 or np.any(v==0)
  a0=v[v!=0]
  runs=[abs(sum(bits))for bits in itertools.product([-1,1],repeat=len(a0))]

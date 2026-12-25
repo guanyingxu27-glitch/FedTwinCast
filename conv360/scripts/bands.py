@@ -1,7 +1,3 @@
-"""Supplementary receiver projections in unused digits of protected packets.
-Lossless regarding both gain tables. Four disjoint ranges for 1, 2, 4, 8 scalars.
-Fallback range carries the *unchanged* gain-only word. No extra header bytes.
-"""
 import numpy as np
 import dual
 import local_projection as lp
@@ -77,8 +73,6 @@ def receive(frames,t):
   old.append(a);work.append(b);scalars.update(v)
  return old,work,scalars
 def expanded(groups,sizes):
- # Partition the dequantized row vector into disjoint column ranges.
- # One inner product is sufficient for each non-overlapping component.
  spec=[];index={};out=0
  for g,ix,seq,q,m in groups:
   ns=np.array([sizes[r] for r in ix],'i4')
@@ -90,7 +84,6 @@ def expanded(groups,sizes):
   begin=np.cumsum(ns)-ns
   which=np.arange(len(col))-begin[col]
   data=m[col].copy()
-  # A value outside its own band is zeroed, not transmitted.
   data[(np.arange(256)[None,:]*ns[col,None]//256)!=which[:,None]]=0.
   for r,n,start in zip(ix,ns,begin):index[r]=tuple(range(out+int(start),out+int(start+n)))
   ids=np.arange(out,out+len(col))
@@ -115,7 +108,6 @@ def write(frames,t,C,groups):
   assert decode(p,t,j)[0]==frames[j-1]
  return data
 def replay(frames,t):
- # No target, gains outside the packet, server side history or other users.
  old,work,v=receive(frames,t)
  spec,key=expanded(lp.grouped(old,t),{r:len(a) for r,a in v.items()})
  tab={k:a for r,ix in key.items() for k,a in zip(ix,v[r])}

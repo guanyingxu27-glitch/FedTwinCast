@@ -1,4 +1,3 @@
-"""Validation-locked single-frame preconditioner. See FRAME_PROTOCOL.txt."""
 import shapeopt as so
 from rankscan import *
 import argparse, fcntl
@@ -85,7 +84,6 @@ def run(d,mode,seed):
  method,rate=MENU[arm]
  lr=rate or PARS['rates'][tag][idx]
  com=so.Shaped(B,lr,sel,so.options()[method],so.spectrum(d,view)) if arm else RankPush(B,lr,sel)
- # 2 x 32 FP16 coordinates, 2 x 2048 indices, and 2 x 8 FP16 scales.
  low=com.code.low
  assert low.k==128 and low.bits==2 and low.step==4
  low.g=256

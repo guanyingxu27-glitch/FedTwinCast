@@ -1,4 +1,3 @@
-"""Run the locked independent cohort using a clean seven-step validation lock."""
 import argparse,sys,json,math
 from pathlib import Path
 import numpy as np
@@ -11,7 +10,6 @@ def freeze():
  assert record['k']==7 and record['source']==sweep.fingerprints
  assert record['size']==w.SZ and record['task']==w.TASK and record['seed']==w.SEEDS
  assert len(record['files'])==840
- # A clean user-owned lock has a distinct digest even when the choices match.
  for head in w.study['heads']:
   for name in w.orders:
    r=record['locks'][head]['methods'][name]

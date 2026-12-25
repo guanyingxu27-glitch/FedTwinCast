@@ -1,4 +1,3 @@
-"""English warm start. Next 120 rounds update only the joint-attention LoRA right factor."""
 from last_block import *
 def rng_np(seed):return np.random.default_rng(seed+87109)
 def take(x):

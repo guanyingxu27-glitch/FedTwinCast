@@ -1,4 +1,3 @@
-"""Paired ablations. A nominal rate is method-specific. A crossed rate is reused across readouts."""
 from review_figures import *
 def gains():
  t=read('head_effects').query('regime=="fixed"')

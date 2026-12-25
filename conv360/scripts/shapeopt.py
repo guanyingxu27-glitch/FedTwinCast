@@ -1,6 +1,3 @@
-"""Training-only server preconditioning ablation. Readout and uncompressed delivery
-are kept fixed in this screening stage. Only the server optimizer changes.
-"""
 from rankpush import *
 from dataclasses import dataclass
 @dataclass(frozen=True)
@@ -20,8 +17,6 @@ def options():
   'blend':Shape(.25,-.5,False,.004),
   'soft':Shape(4.,-.5,False,.004)}
 def spectrum(d,view):
- # The teacher/calibration split alone determines this preconditioner.
- # No new client statistics. Ignore the right padding of the 1.5B descriptor.
  raw=view.dev['phi'][np.flatnonzero(d.meta[:,1]==0)]
  width=SZ_A//128
  assert raw.shape[1]==2048 and torch.all(raw[:,width:]==0)

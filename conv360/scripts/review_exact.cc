@@ -1,11 +1,3 @@
-/* Exact enumeration at the declared binary64 interface. Compile as C++17 with GMP.
-   This unit has no calls to training, decision, masking, interval or scoring code.
-   All doubles are finite dyadic numbers. Convert to common integer units, with
-   separate powers of two for buffers, directions, vector codes, gains and weights.
-   E(v) is the weighted sum of squared residuals, minus the constant no-packet term.
-   v is a TEN-digit ternary word (lost/base/candidate). Compare E(v) and E(v0)
-   for all 1024 binary masks, including no reception.
-*/
 #include <gmp.h>
 #include <cmath>
 #include <algorithm>
@@ -69,7 +61,6 @@ struct Scratch{
       dQ=denominator(q,N*R),dW=denominator(weights,G),dL=denominator(theta,4*N);
   if(std::max({dA,dX,dQ,dW,dL})>512)return -1;
   int dZ=dX+dQ+dL,dO=dQ+dZ;
-  // The checked numeric range keeps conversion with ldexp exact in binary64.
   auto init=[](Num*dst,const double *src,int n,int shift){
    for(int j=0;j<n;j++){
     double val=std::ldexp(src[j],shift);
@@ -81,7 +72,6 @@ struct Scratch{
   if(!init(X,pred,G*R*D,dX)||!init(Y,tar,G*R*D,dX)||!init(Q,q,N*R,dQ)||
      !init(A,deq,N*D,dA)||!init(WT,weights,G,dW)||!init(L,theta,N*4,dL))return -2;
   for(auto& row:V)for(auto& zz:row)zz.zero();
-  // Direct projections into the transmitted basis at the FORWARD cache state.
   for(int j=0;j<N;j++){
    int g=block[j],p=pos[j];if(g<0||g>=G||p<0||p>=H)return -3;
    for(int k=0;k<D;k++){
@@ -98,7 +88,6 @@ struct Scratch{
      mpz_mul(z.v,L[2*i].v,A[j*D+k].v);
      mpz_mul_2exp(z.v,z.v,dQ+dX-dA);
      mpz_submul(z.v,L[2*i+1].v,a.v);
-     // 2 <X-C, increment>. Accumulate as an integral numerator.
      mpz_mul(tmp.v,z.v,diff.v);
      mpz_mul_2exp(tmp.v,tmp.v,dO-dX+1);
      int x=2*p+branch;
@@ -106,8 +95,6 @@ struct Scratch{
     }
    }
   }
-  // Cross-products of full (not delta) packet increments. Sum each pair
-  // once; account for both record orders with factor two for off-diagonals.
   for(int j=0;j<N;j++)for(int k=j;k<N;k++){
    if(block[j]!=block[k])continue;
    dot(gg,Q+j*R,Q+k*R,R);
@@ -127,8 +114,6 @@ struct Scratch{
    const Triple &p=link[w];
    if(p.y<0)mpz_set(U[w].v,V[p.x][p.x].v);
    else{
-    // For a quadratic energy, remove one of two active packets at a time,
-    // subtract their common remainder, and restore their mutual product.
     mpz_add(U[w].v,U[p.hi].v,U[p.lo].v);
     mpz_sub(U[w].v,U[w].v,U[p.rest].v);
     mpz_add(U[w].v,U[w].v,V[p.x][p.y].v);

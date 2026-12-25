@@ -1,4 +1,3 @@
-"""Matched payload counts and paired endpoint contrasts for the original and repeated cohorts."""
 from review_fig_cost import *
 def affordable():
  d=read('cap_ledger')

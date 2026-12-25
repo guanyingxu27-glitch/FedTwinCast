@@ -1,4 +1,3 @@
-"""Paired diagnostics for the existing wireless arm. Read traces only. See ABLATION.md."""
 from pathlib import Path
 import numpy as np, pandas as pd
 import json,io,hashlib,sys
@@ -20,7 +19,6 @@ def scores(labels,v):
  ct=cm.sum(1);ix=ct>0
  return np.array([(labels==v).mean(),np.mean(2*np.diag(cm)[ix]/(cm.sum(0)+ct)[ix])])
 def split_counts(y,p):
- # The model evaluator permutes each split, round-robins over 24 devices and removes padding.
  order=np.random.default_rng(1789).permutation(len(y))
  owner=np.empty(len(y),int);owner[order]=np.arange(len(y))%24
  before,after=p==y[None,:]
@@ -91,7 +89,6 @@ def panel(a,m,t,seed,link,labels,slot):
         ours_f1=100*zs[1],rival_f1=100*bt[j,1],f1_diff=100*delta[1],ours_ce=zs[2],rival_ce=bt[j,2],ce_diff=delta[2]))
  return raw,comp,paired
 def hardware(frame,keys,numeric):
- # First average panels within base-station identity, then the four hardware identities.
  g=frame.groupby(keys+['hardware'])[numeric].mean()
  assert (g.groupby(keys).size()==4).all()
  return g.groupby(keys).mean().reset_index()

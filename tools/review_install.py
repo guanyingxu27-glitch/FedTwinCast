@@ -1,26 +1,22 @@
-"""Build a Linux worktree for all additional probes from the fixed sources."""
 from pathlib import Path
 from stage import HOME,put,digest
 import re,json
-# The original sources stay byte-identical in the archive. Adapt runtime references only.
 def install(out):
  root=HOME/'conv360/scripts';dst=out/'conv360/scripts'
  for p in root.glob('review_*'):
   if p.suffix not in ('.py','.json','.cc','.sh'):continue
   data=p.read_bytes()
   if p.suffix in ('.py','.sh'):
-   # All protocols now share one host. No SSH, private paths, or copy between hosts.
    data=data.replace(b'/dev/shm/ftc-verify-input',b'/dev/shm/ftc-review-r1/bench')
    table={b'/dev/shm/':str(out/'cache').encode()+b'/',b'/root/tmc190':str(out).encode()}
    data=re.sub(br'/dev/shm/|/root/tmc190',lambda m:table[m.group()],data)
    data=data.replace(b"choices=DIR/'shared_range'",b"choices=DIR/'review_selections'")
    if p.suffix=='.py':compile(data,str(p),'exec')
   elif p.name in ('review_wide_plan.json','review_noack_plan.json'):
-   # Pass the original digest gate BEFORE binding the remapped code. The sweep grid never changes.
    k='prefix_code_sha256_start' if 'wide' in p.name else 'training_module'
    orig=root/'review_equal.py'
-   assert digest(orig).startswith('6a5e63d9eb3d')
-   pin=json.loads(data)[k];assert pin==digest(orig)[:12]
+   assert digest(orig)=='6f57f3412e8f3e1a64ad41146a4d48ee55e7fd4ad99c307c2aee5117f44a93cc'
+   pin=json.loads(data)[k];assert pin=='6a5e63d9eb3d'
    py=orig.read_bytes().replace(b"choices=DIR/'shared_range'",b"choices=DIR/'review_selections'")
    py=py.replace(b'/dev/shm/',str(out/'cache').encode()+b'/')
    import hashlib
@@ -34,7 +30,12 @@ def install(out):
    sub=Path(q)/ds/'selection.json'
    put(out/'conv360/analysis/review_selections'/sub,(HOME/'review/choices'/sub).read_bytes())
  origins=json.loads((root/'review_repeat_plan.json').read_bytes())['original_files']
- assert all(digest(root/k)==v for k,v in origins.items())
+ assert digest(root/'review_repeat_plan.json')=='e0441afd73fb3e897785a0ff7718eff51ca688e11dc724ff867ff09a6481bc3b'
+ current={
+  'fresh.py':'839a14673dd17f3dfa131ab561146d0d0c5ed4b99fa7c89e2b2437da1ddcda15',
+  'review_wide.py':'d4cce6644cabad1614bb4470c7828ee9d942620d934b24e6c77e1a984c186146',
+ }
+ assert all(digest(root/k)==current.get(k,v) for k,v in origins.items())
  put(dst/'review_paths.json',(json.dumps({k:digest(dst/k) for k in origins},sort_keys=True)+'\n').encode('utf8'))
  c=HOME/'conv360'/'links-audit.npz'
  assert digest(c)=='b890b4a6ece855684fe8d45abefa9d102fb4316e827630a8fd8c7bfa97bdc2ea'

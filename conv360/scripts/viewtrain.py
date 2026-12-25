@@ -1,17 +1,8 @@
-"""Common effective-matrix readout and real online ten-packet adaptation.
-Validation scans have no test rows. A single committed manifest controls the
-confirmatory pass. Every training sample and active client is first matched
-against the original full-duration protocol.
-"""
 from viewmodel import *
 import iv,fcntl
 import scipy.linalg
-# Same factorization and rank; verify difficult tails by both LAPACK drivers, as for the larger model.
-# Source flex3/federated.py SHA-256 99d33452505d67f81a428cce864d95c29ee2c92a465ae10b05d4e3d8924f1a23
 fp_events=[]
 def flex_retract(ai,bi):
- # W=mean(A_i B_i). Reduce its SVD to a 256x256 core. Each client
- # contributes the same number of training examples. s=1, rank=32.
  mat=take(ai).astype('f8').transpose(1,0,2).reshape(ai.shape[1],256)
  bat=take(bi).astype('f8').reshape(256,2048).T
  q,r=scipy.linalg.qr(mat,mode='economic',check_finite=True)
@@ -21,8 +12,6 @@ def flex_retract(ai,bi):
  out=q@left[:,:32];v=(s[:32,None]*right[:32])@z.T
  tail=np.linalg.norm(s[32:]);err=np.linalg.norm(core-(left[:,:32]*s[:32])@right[:32])
  if not np.isclose(err,tail,rtol=1e-8,atol=1.e-11):
-  # A small discarded spectrum need not be accurately measurable relative
-  # to the discarded part. Check the backward error in the original norm.
   n=len(s)
   scale=np.linalg.norm(core)
   assert scale>0 and np.isfinite(scale)
@@ -32,7 +21,6 @@ def flex_retract(ai,bi):
   alternate=scipy.linalg.svd(core,full_matrices=False,compute_uv=False,lapack_driver='gesvd')
   tail2=np.linalg.norm(alternate[32:])
   dsv=np.linalg.norm(s-alternate)
-  # Require both decompositions to agree in norm, including the discarded tail.
   assert np.all(np.isfinite([delta,gram,err,tail,tail2,dsv]))
   assert delta/scale<=e and gram<=e and dsv/scale<=e
   assert abs(err-tail)<=delta+gram*tail+e*scale
@@ -210,7 +198,6 @@ class Paired:
      G=(ai@bi).mean(0);up=[flags[0]*SZ_A+flags[1]*SZ_B]*8
      sig.append(hasher(take(G)))
      state=(A,torch.zeros_like(B),(G,))
-     # Stopping at any plotted round would deliver a full aggregate. Continue via individual fits.
      if t<n:
       La,Lb,count,error=individual_otab(La,Lb,G);otab.append([count,24-count,error])
       down=[SZ_A]*count+[SZ_B]*(24-count)
@@ -249,7 +236,6 @@ class Paired:
     for key in ('sensitivity','wire','effects'):assert np.array_equal(raw[key],out[key])
    out.update(train=fitmetrics,test=testmetrics,tpred=np.array(testpred,dtype='u1'),ty=self.hset.y.astype('u1'),tce=testcost[0])
   else:
-   # Regenerate participants from seed when releasing the compact scan trace.
    for key in ['owner','active','batches']:out.pop(key)
   dest.parent.mkdir(parents=True,exist_ok=True)
   mid=dest.with_suffix('.stage')

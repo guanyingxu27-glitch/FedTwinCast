@@ -1,7 +1,3 @@
-"""Expanded validation locks, common validation targets and test-set gains.
-Run after strong.py has checked the selected test points. Selection never
-depends on these trajectories. FP16 Fed-SB has sparse endpoints only.
-"""
 from strong import *
 def locate(home,x,t,m,sd):
  if m in ('single','tuned','low','dual'):
@@ -52,7 +48,6 @@ def compare(root,out,tuned,dual):
    w,stable=stability(c,vals,t)
    windows.extend([dict(**key,**a)for a in w])
    seq[m]=(n,b,w,stable)
-   # Numbers refer to the same held-out model checkpoint for every series.
    a=np.concatenate([100*ticks[:,:,:2],ticks[:,:,2:],100*vals[:,:,:1],vals[:,:,2:],np.stack(loss)[:,:,None]],axis=-1)
    vv=ci(a)
    for j,r in enumerate(c):

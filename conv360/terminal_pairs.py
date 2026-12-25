@@ -1,4 +1,3 @@
-"""Final-round paired diagnosis on measured-link replay. Does not fit a model."""
 from pathlib import Path
 import csv, json, hashlib, io, sys
 import numpy as np

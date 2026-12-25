@@ -1,4 +1,3 @@
-"""Explain composition of the measured change in task-score drops, no counterfactual extrapolation."""
 from review_window_results import get_new, links, save, D, Q,T,seeds,names
 import pandas as pd,numpy as np,itertools
 def compare():

@@ -1,14 +1,7 @@
-"""Paired precision audit after locking. Never used to choose a protocol.
-The deterministic envelope across the six named implementations is descriptive.
-The second interval resamples a seed and test-example axis, keeping each draw
-common across methods. This quantifies sensitivity to the finite test cohort,
-not the effect of an independent new site, language, backbone or data source.
-"""
 from verify import *
 NAMED=['ffa','flex','rot','fedex','fedotab','fedsb']
 OUR='fedtwincast'
 def mixed(correct,rounds=5000):
- # Inputs indexed by [method, seed, example]. Draw a Cartesian replicate.
  _,n,count=correct.shape
  assert n==6
  rng=np.random.default_rng(783916)

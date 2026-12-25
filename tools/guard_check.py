@@ -1,4 +1,3 @@
-"""Audit new-seed replications and compare with the fixed primary estimators."""
 from paired_accuracy import *
 METHOD_SET=NAMED+['right','avg','shaped','matched','shifted']
 SCENARIOS={'guarded':.35}

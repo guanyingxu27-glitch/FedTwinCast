@@ -1,8 +1,3 @@
-"""Three *matched-budget adaptations*. No upstream tasks are claimed as reproduced.
-Systematic RS stripes share public row geometry. Time-scale differences require
-a completely decoded reference. Lossy partial components are used for the
-low-rank absolute comparator, never to mark a differential reference as valid.
-"""
 from panels import *
 import rs_control as rs
 from functools import lru_cache
@@ -63,7 +58,6 @@ def rotation():
  Q*=np.sign(np.diag(R))[None,:]
  assert np.max(abs(Q.T@Q-np.eye(256)))<1e-12
  return Q
-# E|u_1| for a point drawn uniformly from S^255.
 CENTRE=math.exp(gammaln(128)-gammaln(128.5)-.5*math.log(math.pi))
 def tqencode(C,t):
  X=C.reshape(256,256)

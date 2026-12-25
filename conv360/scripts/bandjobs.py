@@ -1,4 +1,3 @@
-"""Explicit batch of isolated delivery projections. Each comparison replays the same training targets."""
 import argparse,sys,fcntl,os,subprocess
 from pathlib import Path
 C=Path('conv360')

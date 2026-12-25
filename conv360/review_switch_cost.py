@@ -1,7 +1,3 @@
-"""Break-even charges for protocol components with no published message length.
-No control traffic is invented. Do not extrapolate a learning curve beyond a
-measured integral round; report the first budget at which this could happen.
-"""
 from review_clients import *
 D=Z/'results/analysis'
 def services():
@@ -18,8 +14,6 @@ def services():
  x=s[(s.family=='cell30')&(s.tau==12)]
  d=pd.read_csv(A/'cell_ledger.csv')
  assert np.array_equal(sorted(x.difference_B),sorted(d.save_vs_full))
- # Integer break-even. A non-positive margin means that even zero control
- # overhead gives no strict saving. 'all' averages all 23 observed request times.
  r=[]
  for timing,y in [('12',s[s.tau==12]),('all',s)]:
   for family,g in y.groupby('family'):
@@ -44,7 +38,7 @@ def endpoints():
     z=np.atleast_2d(u['cost'])
     if root=='half_sb':
      assert (np.diff(z[:,8])==19440).all() and z.shape[0]==u['ticks'][-1]
-     over=int(z[-1,8])+19440 # 8 uploads, 1 broadcast, each 2048 + 2*56 B
+     over=int(z[-1,8])+19440
      method='fedsb16';r=len(z);model=str(u['size'])
     elif root=='totalcap':
      over=int(u['next_cost'][8]);method=str(u['method'])+'32';model=str(u['size']);r=int(u['stop'])

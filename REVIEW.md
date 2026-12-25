@@ -25,7 +25,6 @@ and PyMuPDF 1.28.2. GPU training uses the separate environment described
 in the original README. Leave assertions enabled.
 
 ```bash
-# Run from the repository root. Set T to the extracted results directory.
 T="/absolute/path/to/extracted-results/conv360/tables/review"
 OUT="$HOME/ftc-redraw"
 sha256sum -c SHA256SUMS.txt
@@ -109,16 +108,13 @@ bash tools/prepare.sh "$W" "$M" "$T1" "${seeds[@]}"
 review () { bash tools/review.sh "$W" "$M" "$T1" "$@"; }
 review check
 
-# Original multi-view development results and validation lock.
 bash tools/run.sh "$W" "$M" "$T1" val
 bash tools/run.sh "$W" "$M" "$T1" close
 
-# All ten methods, two heads, all seven learning rates.
 review dev --steps 7
 review seal --steps 3
 review seal --steps 7
 
-# Test features are created after both grids have been locked.
 bash tools/run.sh "$W" "$M" "$T1" held-features "${seeds[@]}"
 for k in 3 7; do
   review held --steps "$k"
@@ -162,7 +158,11 @@ validation seeds. There is no further parameter search or stopping rule.
 review repeat init
 review repeat run
 review repeat report
-# Once all six model/task combinations are complete:
+```
+
+After all six model and dataset combinations finish, run the following command.
+
+```bash
 review repeat effects
 ```
 

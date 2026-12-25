@@ -1,7 +1,3 @@
-"""Reconcile the local interval control and five gain policies on the same 5G replays.
-The first 13 versions are excluded from active delivery comparisons. Checkpoints
-are kept separate. A seed is the paired resampling unit; a trace is not a replicate.
-"""
 from review_tails import *
 import argparse
 BENCH=Z/'results/analysis/review/bench'

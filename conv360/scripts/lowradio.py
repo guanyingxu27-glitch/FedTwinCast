@@ -1,7 +1,3 @@
-"""Matched compact-upload ablation under observed losses. Low-rank residuals remain at each sender. Decisions are committed
-before current reception is revealed. Compare true decoded weights under paired 
-link traces; all five branches use the identical persistent training state.
-"""
 from viewtrain import *
 from closed import Packet,transform,fit_deploy,serial,wb,RHO
 from broadcast import ALL,RULES
@@ -125,7 +121,6 @@ class Radio:
      assert sum(len(u)+28 for u in bits)==8432
      if k==4:basepkt=Packet.parse(start0,t)
    else:basepkt=old;unresolved.append(0)
-   # Current observations enter only after the fits and wire choices are committed.
    history.append(old)
    mask=actual[:,t-1]
    if t==13:seen=list(recovered.transpose(1,0,2))

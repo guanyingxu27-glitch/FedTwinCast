@@ -1,8 +1,5 @@
-"""Per-group packet selection with an independent mask reference and explicit unknown state."""
 from reference import *
 def compare_grid(plan,p,pair):
- # For the first varying record of each group and a zero-input record if available,
- # validate against the complete legal byte grid on the projected MSE, retaining ties.
  lab,groups,mix=qd.labels_of(p)
  L,D=pair;ms=plan.m[plan.g,plan.i]
  checked=0;gap=0.;ties=0;zeros=0
@@ -29,7 +26,6 @@ def code_values(raw,lab,pair):
  arr=lambda x,y:np.stack([np.rint(127*x),np.rint(255*y)],axis=-1).astype('i4')
  return arr(raw.l[lab],raw.d[lab]),arr(*pair)
 def admitted(step,base,delta):
- # All admissible positive positions on the quantized ray are k/gcd.
  delta=delta[step];base=base[step]
  nonzero=delta!=0
  if not nonzero.any():return []
@@ -62,7 +58,6 @@ def get_candidates(G,eligible,order,check):
   if ok>0:return int(sel),n,False
   if ok<0:return 0,n,True
   assert m>0 and (sel&m)>0
-  # A certificate of harm depends only on the subset received.
   skip|=(IDS&m)==(sel&m)
  raise RuntimeError('Empty candidate must be feasible')
 def update_gains(plan,labels,pair,codes):
@@ -76,7 +71,6 @@ def max_mask(G,sel):
  return (min(0.,val),idx,code) if val<0 else (0.,idx,0)
 def direct_parts(G,code):
  x=ALL*ALL[code]
- # Independent full packet-space dot products, common mask in both branches.
  cc=-np.einsum('nmp,mp->nm',x@G.c,x)
  rc=(G.a@x.T)+np.einsum('nmp,mp->nm',ALL@G.b.swapaxes(1,2),x)
  return rc,cc
@@ -177,8 +171,6 @@ class Decision:
    v,i,m=one_test(cur,sel)
    if v< -envelope[i]:return 0,i,m
    if v>=max(envelope):return 1,i,m
-   # A zero correction on a receiver is an identity branch, not an
-   # allowance to accept small positive changes.
    for j in range(len(ids)):
     code=int((effect[j]@PH))&sel
     if not code:continue
@@ -212,7 +204,6 @@ class Decision:
   self.metrics['distinct_group_histories']+=len(ids)
   self.hist.append([int(r),int(sum(multiplicity)),int(active),*picks])
   if not self.records:return
-  # Every ray is compared under the same packet codes; add selected sets for wire checks.
   for sel in sorted(set(map(int,deck))|set(picks)):
    if sel==0:continue
    rc,cc=direct_parts(F,sel)

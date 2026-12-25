@@ -1,4 +1,3 @@
-"""Sensitivity to unpriced switching and extra serial time, with exact breakpoints."""
 from review_figures import *
 def control():
  d=read('control_profiles');f=canvas(2.31)

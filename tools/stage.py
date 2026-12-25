@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Materialize a self-contained work tree. No cloud API, secret or user profile needed."""
 from pathlib import Path
 import sys, os, argparse, hashlib, re, json, shutil, urllib.request, tempfile
 HOME=Path(__file__).resolve().parents[1]
@@ -42,8 +41,6 @@ def prepare(out):
    if not path.is_file() or path.suffix not in {'.py','.sh','.json','.cpp','.txt'}:continue
    data=path.read_bytes()
    if path.suffix!='.json':
-    # Map each original prefix exactly once. A user may choose a run
-    # directory below either historical absolute prefix.
     target={b'/dev/shm/':str(out/'cache').encode()+b'/',b'/root/tmc190':str(out).encode()}
     data=re.sub(br'/dev/shm/|/root/tmc190',lambda m:target[m.group()],data)
     if path.suffix=='.py':compile(data,str(path),'exec')
@@ -74,8 +71,6 @@ def assets(out,size,task):
   else:manifest[rel]=row['sha256']
  if task=='massive':put(out/'data/massive11.json',json.dumps({'sha':manifest['data/massive11.tar.gz']}).encode())
  if size=='q30':put(out/'repl24/large/model.json',(json.dumps(big,sort_keys=True,indent=1)+'\n').encode())
- # The data builder requires all files listed here to pass independent checks.
- # Only selected task assets are needed for its current invocation.
  f=out/'data/manifest.json'
  if f.exists():
   current=json.loads(f.read_text());assert all(manifest[k]==current[k] for k in manifest.keys()&current.keys())

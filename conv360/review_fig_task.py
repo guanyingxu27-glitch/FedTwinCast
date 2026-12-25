@@ -1,4 +1,3 @@
-"""Terminal-level application response, exposure, and trajectory diagnostics."""
 from review_figures import *
 def matched():
  q=read('support').query("method=='local_projection' and panel=='common'").set_index(['model','overlap'])

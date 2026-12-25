@@ -1,4 +1,3 @@
-"""Choose clients using only order, coverage and a fixed identifier hash. No label-based filtering."""
 from pathlib import Path
 import collections,csv,hashlib,html,io,json,re,sys,zipfile
 from datetime import datetime

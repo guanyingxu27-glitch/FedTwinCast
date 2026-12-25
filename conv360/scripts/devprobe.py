@@ -1,7 +1,3 @@
-"""Development probes of fixed Qwen readouts. No test row or label is used.
-These are diagnostics on the cloud. The pooled fit is never used to initialize, 
-score or make updates in a federated model. Its data access is stated explicitly.
-"""
 from train import *
 from tokenizers import Tokenizer
 WDEV=C/'analysis'/'devprobe'

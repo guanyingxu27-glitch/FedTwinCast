@@ -1,5 +1,3 @@
-"""R190 §4. Derived verbatim kernels: receipt_model, anonymous, conditional_masks,
-trace_support, upgrade and service_width. No use of model weights here."""
 import numpy as np,os,sys,time,json,hashlib,math,struct,zlib
 from pathlib import Path
 from collections import Counter
@@ -26,7 +24,6 @@ TP=struct.Struct('<HHHBB')
 VERSION=201
 def compositions(n,b):return math.comb(int(n)+b-1,b-1)
 def rank(row):
-    # colex order on b-1 stars-and-bars separators
     x=0;v=0
     for i,c in enumerate(row[:-1]):
         x+=int(c);v+=math.comb(x+i,i+1)
@@ -71,10 +68,6 @@ def decode_table(data,epoch,t,prev,H):
         rows.append(unrank(int(n),H+1,r))
     return np.stack(rows[::-1])
 class Packed:
-    """Nonnegative coefficient table truncated at powers (N01,N00,N10-N01).
-    Each monomial is allocated B bits. Total mass <= 2**(B-1) at every stage.
-    No FFT rounding and no integer overflow, including rare reports.
-    """
     def __init__(self,total,U,Z,D):
         self.U,self.Z,self.D=U,Z,D
         self.B=B=int(total)+1
@@ -82,8 +75,6 @@ class Packed:
         self.y=B*(U+1)
         self.z=self.y*(Z+1)
         self.end=self.z*(D+1)
-        # Drop the boundary slice before a shift so it cannot wrap to a
-        # neighbouring exponent. Each mask is a repeated run of low ones.
         ones=(1<<self.end)-1
         def retain(stride,n):
             if n==0:return 0
@@ -94,8 +85,6 @@ class Packed:
         self.my=retain(self.y,Z)
         self.mz=retain(self.z,D)
     def times(self,F,length):
-        # Start in success. A run of losses increments N01 on return to
-        # success, or N10-N01 when the (reversed) path finishes in loss.
         good,bad=F,0
         for _ in range(length):
             good,bad=good+((bad&self.mx)<<self.B),good+((bad&self.my)<<self.y)
@@ -116,7 +105,6 @@ def target(mode,r,j):
     return j or LOST[r]
 
 def arrangements(h,y):
-    # Complement size after deleting k fixed occurrences. Zero is allowed.
     a,b,c,d=y
     if min(*y,a-b)<0 or a-b>sum(h[2:]) or sum(y)!=sum(n*(i-1) for i,n in enumerate(h) if i>1):return 0
     if a+b+c==0:return 1
@@ -136,10 +124,6 @@ def byrow(table):
         rows.setdefault(r,[0]*(H+1))[j]=v
     return rows
 def divide(choices,actual,offset):
-    """Enumerative step over a sequence of equal-weight children.
-    Encoder supplies actual and accumulates preceding masses in offset.
-    Decoder supplies None and an offset within the current node.
-    """
     for key,size in choices:
         if size<=0:continue
         if actual is None:
@@ -256,7 +240,6 @@ def advance(q, encoded, w, r, cap):
 
 
 def recover(ws, parts, tail, cap):
-    """Caller has only the public radices and transmitted low bytes."""
     if len(ws) != len(parts):
         raise ValueError('number of releases')
     q = 1
@@ -280,8 +263,6 @@ def recover(ws, parts, tail, cap):
     return rank
 
 
-# A raw client message has eight bytes for fixed fields plus two for the ten bits.
-# Wire uses the 41-byte accounting specified in the paper (28+7+2+4).
 ROOT=Path(__file__).resolve().parent.parent
 def dump(p,obj):
  tmp=p.with_suffix('.tmp')
@@ -331,7 +312,6 @@ def decode_round(group,report,digit):
  masks,_=fillings(js,y,None,rank)
  return [target('preceding',r,j) for r,j in zip(group,js)],masks
 def path_col(data,order=None):
- # data is T x N x 10. Public decoding never receives raw messages or future inputs.
  T,N,_=data.shape
  prev=[N]+[0]*131
  group=[0]*N
@@ -353,8 +333,6 @@ def path_col(data,order=None):
  return raw,frames,reports,ws,digits,ts
 
 def comp(raw):
- # Causal rANS. One fixed protocol field distinguishes raw and compressed,
- # compressed layout includes a mode byte, 4 bytes of final state and flush bytes.
  N=len(raw[0]);bits=N*10;L=1<<23;full=1<<12
  seq=[];encoded=[];modes=[];freq=np.zeros(bits,'i8')
  for t,col in enumerate(raw):
@@ -395,7 +373,6 @@ def audit(data,capacities,case,write=False):
  ack=[len(x)-12 for x in frames]
  raw_hash=arr_digest(raw)
  out=dict(case=case,N=N,src=raw_hash,rans=compressed,rans_mode=modes,group=ack,raw=plain,radix=list(map(str,ws)),encode_seconds=time_s,tests=[])
- # Group resolution can be done once for each prefix even when capacities differ.
  rx=[N]+[0]*131;rg=[0]*N;rr=[];rw=[];base=[];decoded=[]
  for t,fr in enumerate(frames,1):
   a,b,w,n2,rx=public_decode(rx,fr,t);rr.append((a,b,w,n2));rw.append(w)
@@ -420,14 +397,12 @@ def audit(data,capacities,case,write=False):
     rank,d=divmod(rank,w);ds.append(d)
    assert rank==0 and ds==digits[:tau]
    if B==capacities[0]:
-    # Reconstruct the entire history without reading the observed client assignments.
     gr=[0]*N;reformed=[]
     for report,d in zip(rr,ds):
      gr,ms=decode_round(gr,report,d);reformed.append(ms)
     assert reformed==raw[:tau] and new==raw[tau]
     base.append(arr_digest(reformed+[new]))
     if tau==12:decoded=reformed+[new]
-   # Subsequent updates are exactly the newly confirmed bitmaps.
    if B==capacities[0]:assert arr_digest(reformed+[new]+raw[tau+1:])==raw_hash
    totals=sum(ack[:tau])+sum(paid)+b+(T-tau)*plain
    alt=sum(ack[:tau])+sum(paid)+b+sum(compressed[tau:])
@@ -454,7 +429,6 @@ def one(job):
   assert len(set(z['ids'].flat))==360
   idx=np.sort(np.random.default_rng(1789).permutation(24)[:n])
   if n!=24:
-   # Each ordered block of eight is one load. Nested, fixed strata.
    strata=np.arange(24).reshape(3,8)
    rng=np.random.default_rng(1789)
    idx=np.sort(np.stack([rng.permutation(r) for r in strata]).T.ravel()[:n])

@@ -1,4 +1,3 @@
-"""Transport-precision sensitivity experiment, reliable reception and fixed subspaces."""
 from viewtrain import *
 import argparse,fcntl
 loc=DIR/'half_sb'/SZ/TASK
@@ -33,7 +32,6 @@ def choose():
  else:stamp(seal_file,m)
  print('FP16_LOCK',SZ,TASK,m['horizon'],pick,sha(seal_file),flush=True)
 def send(a):
- # Exercise the byte serialization and FP32 decoder, including upload.
  v=a.to(torch.float16).contiguous()
  raw=take(v).astype('<f2',copy=False).tobytes()
  assert len(raw)==a.numel()*2

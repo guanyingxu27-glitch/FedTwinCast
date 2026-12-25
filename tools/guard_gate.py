@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Run after orientation_check.py dev and paired. Stop failed screens."""
 from pathlib import Path
 import csv, argparse, hashlib, json, math
 from statistics import mean

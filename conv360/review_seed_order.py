@@ -1,7 +1,3 @@
-"""Post-hoc repeatability across *paired* training seeds; no new selection.
-Compare each setting with all six external procedures on that seed.
-Full B is a separate reference. Self-comparisons are excluded. Do not infer statistical dominance from the counts.
-"""
 from pathlib import Path
 import numpy as np,pandas as pd,argparse
 external=['fedex','fedotab','fedsb','ffa','flex','rot']

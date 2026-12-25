@@ -1,4 +1,3 @@
-"""Separate the independently measured reference replay from the AB/BA comparison."""
 from review_figures import *
 def breakdown():
  df=read('cycles')

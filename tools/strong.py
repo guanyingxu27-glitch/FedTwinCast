@@ -1,8 +1,3 @@
-"""Post-lock audit for same-round scores with extended competitors.
-All widths and all published-method implementations stay in the report.
-For each resample, reselect the strongest peer from the declared set.
-Inclusion of half-precision transport is an explicit robustness control.
-"""
 from paired_accuracy import *
 def read_one(base,x,t,sd,m):
  q=base/'analysis'

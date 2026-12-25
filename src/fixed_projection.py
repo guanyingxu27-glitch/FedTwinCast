@@ -1,5 +1,3 @@
-"""Post hoc stress check: apply the already-frozen CellReplay local control on the 5G panels.
-Never overwrite primary tests or predictions. No search or refitting."""
 from inference import *
 torch.set_num_threads(1)
 torch.use_deterministic_algorithms(True)
@@ -31,7 +29,6 @@ def test(seed,d):
    if t in REPORT_V:
     pred,det=held.score(local,t)
     details.append(det);out.append(pred)
-    # Per-packet receiver with the missing frames actually omitted, instead of a boolean filter.
     for ix in (0,11,23):
      sub=[p if flag else None for p,flag in zip(offered,m[ix])]
      left,_,got=lp.receive(sub,t)

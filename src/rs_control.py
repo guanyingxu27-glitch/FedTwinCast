@@ -1,7 +1,3 @@
-"""A systematic GF(256) Reed-Solomon payload control with one or two parity datagrams.
-RFC 5510's polynomial and systematic Vandermonde construction. The enclosing
-application headers and shortening are local; this is not an RFC network endpoint.
-"""
 import numpy as np
 import zlib,struct,functools
 FULL=(1,1,3,6,6,6,6,6,6,6)
@@ -40,8 +36,6 @@ def generate(K):
 def decoder(K,rows):return invert(generate(K)[list(rows)])
 HEADER=struct.Struct('<HHHBB')
 def parity(src,t,epoch=1):
-    """Only bodies carry source symbols. The CRC and replicated slot header
-    can be reconstructed using public epoch/geometry and are not parity data."""
     K=len(src);G=generate(K)
     out=list(src);Y=np.zeros((K,6*192),'u1')
     for i,x in enumerate(src):
@@ -57,15 +51,11 @@ def parity(src,t,epoch=1):
     assert sum(len(q)+28 for q in out)==9584
     return out
 def usable(mask,K):
-    """Availability of every record position, including extra recovery
-    from shortening when fewer than K full datagrams have arrived."""
     support=np.arange(6)<np.array(FULL[:K])[:,None]
     missing=(1-mask[...,:K])@support.astype('i4')
     enough=missing<=mask[...,K:].sum(-1,keepdims=True)
     return (mask[...,:K,None].astype(bool)|enough[...,None,:])&support
 def recover(blocks,K,t,epoch=1):
-    """CRC or framing failure means erasure. Decode whole 192 B stripes.
-    Returned source records always have their original addresses."""
     assert len(blocks)==10
     valid=np.zeros(10,'i4');y=np.zeros((10,6,192),'u1')
     for i,frame in enumerate(blocks):
@@ -92,7 +82,6 @@ def recover(blocks,K,t,epoch=1):
                 result[(int(i),j)]=z[i,j-a].tobytes()
     return result
 def present(frames,t=1,epoch=1):
-    """Validate all possible received subsets of this exact coded stream."""
     K=len(frames);ref={(i,j):f[28+192*j:28+192*(j+1)] for i,f in enumerate(frames) for j in range(FULL[i])}
     blocks=parity(frames,t,epoch)
     extra=0
@@ -104,4 +93,3 @@ def present(frames,t=1,epoch=1):
         if sum(who)>=K:assert vals==ref
         elif len(vals)>sum(FULL[i] for i in range(K) if who[i]):extra+=1
     return extra
-

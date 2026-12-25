@@ -1,4 +1,3 @@
-"""Empirical benefit and cost. All counts are on matched cases; neither axis is a channel probability."""
 from review_figures import *
 def ledger():
  t=read('service_requests').query("cap==128 and n==24")

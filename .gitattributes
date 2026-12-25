@@ -1,3 +1,2 @@
-# Preserve the exact bytes expected by SHA256SUMS.txt on all platforms.
 * -text
 *.npz binary

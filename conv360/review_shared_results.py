@@ -1,7 +1,3 @@
-"""Per-receiver replay on fixed outputs, plus two allocation sensitivities.
-Never treat the six links, the 24 receivers, overlapping requests or the
-post hoc partitions as independent seeds. No fitting or method selection.
-"""
 from review_tails import *
 from review_comm import SD,benchmeta
 def hashfile(f):return digest(f.read_bytes())
@@ -46,7 +42,6 @@ def gather():
      who=assignment;gold=y;op=pred[j][:,who,np.arange(len(y))]
     pk=dict(panel=part,**aux)
     events.extend(client_eval(pk,gold,who,op,names,errs[j],bytes_=wire))
-    # Integer counts give exact paired gains, fixes and breaks; avoid floating point ties.
     for u in range(24):
      take=who==u;hit=op[:,take]==gold[take];n=hit.shape[1]
      acc=hit.sum(-1);nclass=len(np.unique(gold[take]))

@@ -1,4 +1,3 @@
-"""New training seeds. No rate search, no learning curve or test-informed winner selection."""
 import argparse,json,gc,fcntl,os,itertools
 from pathlib import Path
 from contextlib import contextmanager
@@ -15,7 +14,6 @@ assert seeds==tuple(range(62301,62307)) and not set(seeds)&set(f.SEEDSET)
 for a,b in design['excluded']:assert not set(seeds)&set(range(a,b+1))
 inputs={name:w.sha(w.S/name)for name in design['original_files']}
 if (w.S/'review_paths.json').is_file():
- # Portable build: remapped script checksums, generated during verified installation.
  assert inputs==json.loads((w.S/'review_paths.json').read_text())
 else:assert inputs==design['original_files']
 f.SEEDSET=seeds

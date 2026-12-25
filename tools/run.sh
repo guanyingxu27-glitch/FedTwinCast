@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Every invocation is explicit. There is no job submission, rental or shutdown.
 set -euo pipefail
 if (( $# < 4 ));then echo 'WORK SIZE TASK ACTION [arguments]' >&2; exit 2;fi
 cd "$1"

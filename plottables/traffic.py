@@ -1,4 +1,3 @@
-"""Traffic, accuracy and loss on the same traces, with no tuning or smoothing."""
 from impact import *
 K['shaped']=(FTC,'o','-','FTC-R4+',FTC,'//')
 def against_budget(acc='acc'):

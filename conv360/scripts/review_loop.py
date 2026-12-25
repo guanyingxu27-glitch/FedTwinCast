@@ -1,6 +1,3 @@
-"""Fixed 128-byte processing study with a burst datagram between two processes on the same host.
-Network round trip is deliberately outside the measured quantity.
-"""
 from review_sync import *
 import socket,multiprocessing as mp
 def sender(sock,port,todo):
@@ -11,7 +8,6 @@ def sender(sock,port,todo):
   assert token==b'\x01'
   ts=clock()
   datagram=ts.to_bytes(8,'little')+frame
-  # 8 B timing field is local instrumentation; the actual ACK payload starts after it.
   assert sock.send(datagram)==len(datagram)
  sock.close()
 def rounds(n):
@@ -35,8 +31,6 @@ def rounds(n):
    assert len(payload)<=128
    payloads.append(payload)
    jobs.append((panel,tau,raw,info[:],rad[:],digits[:tau],parts[:]))
- # No disk IO or use of clients' labels in timed path. The ACK is ready at the edge.
- # The wakeup octet controls the timing harness and is not charged as a switch command.
  osched=sorted(os.sched_getaffinity(0))
  sm=socket.socket(socket.AF_INET,socket.SOCK_DGRAM);sm.bind(('127.0.0.1',0));sm.settimeout(35)
  tx=socket.socket(socket.AF_INET,socket.SOCK_DGRAM);tx.bind(('127.0.0.1',0));tx.settimeout(35);dest=tx.getsockname()

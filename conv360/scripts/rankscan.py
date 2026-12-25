@@ -1,4 +1,3 @@
-"""Screen packet budgets on development records only, full downlink."""
 from rankpush import *
 D0=DIR/'rankdev'/SZ/TASK
 def cases():

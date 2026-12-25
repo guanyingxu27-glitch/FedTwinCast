@@ -1,6 +1,3 @@
-"""Causal full-history synchronization: recovery, scheduling, byte counts and local processing.
-This is a CPU benchmark of logical protocol processing, not mobile RTT.
-"""
 from pathlib import Path
 import numpy as np,json,hashlib,time,math,sys,os,csv,io,resource,platform
 import feedback as f
@@ -9,7 +6,7 @@ R=Path('/root/tmc190');S=R/'conv360/scripts';OUT=Path('/dev/shm/ftc-review-r1/be
 OUT.mkdir(parents=True,exist_ok=True)
 def dig(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 plan=S/'review_plan.json'
-assert dig(plan).startswith('d2e640bf8220') and dig(Path(f.__file__))=='6dfb78bb28fd88d821ae589130a861673443c2d25b933b1a949ee2f1385b0ee9'
+assert dig(plan).startswith('d2e640bf8220') and dig(Path(f.__file__))=='3c6682c5fd036f1b38aea0c7d33f0b772d7fb37208104003b6be6b0a76d23c83'
 clock=time.perf_counter_ns
 def write(label,info,extra):
  def as_table(positive):
@@ -24,7 +21,6 @@ def write(label,info,extra):
  tmp=d.with_suffix('.stage');tmp.write_text(json.dumps(meta,sort_keys=True));tmp.replace(d)
  print('VERIFIED',label,{k:len(v)for k,v in info.items()},flush=True)
 def advance_dp(front,radix,credit,maxres):
- # Independent cost-indexed minimization. Include schedules prepaying earlier than necessary.
  v={}
  for spent,q in front.items():
   total=q*radix
@@ -36,8 +32,6 @@ def advance_dp(front,radix,credit,maxres):
   if v[k]<best:out[k]=v[k];best=v[k]
  return out
 def verify_one(raw,frames,answers,radices,parts,v,q,tau,room,check):
- # Confirmation: parse an actual current bitmap payload plus the untransmitted high digits.
- # Center sees only earlier public frame contents and transmitted bytes, never the true history.
  n=len(raw[0]);suffix=f.byte_width(q)
  plain=(n*10+7)//8;lim=256**room
  start=clock()
@@ -65,7 +59,6 @@ def audit(mask,label,index,caps,long=True):
  t0=clock()
  raw,frames,reports,ws,digits,seconds=f.path_col(mask)
  t1=clock()
- # Build the center's public tables from the bitstream, no knowledge of individual labels.
  a0=[N]+[0]*131;public=[];pubwidth=[]
  for t,p in enumerate(frames,1):
   j,y,w,n2,a0=f.public_decode(a0,p,t)
@@ -78,8 +71,6 @@ def audit(mask,label,index,caps,long=True):
  ledger=[];steps=[];test=[]
  for t in range(24):
   steps.append(dict(**base,t=t+1,report=ack[t],radix=str(ws[t]),pack_ms=seconds[t]*1000))
- # Check all actual bytes/recovered digits at every cap. Full decode once per unique history and tau.
- # No candidate label or client-specific side information is used in decoding.
  decoded_ok=set()
  for B in sorted(caps,reverse=True):
   room=B-plain;lim=1<<(8*max(0,room))

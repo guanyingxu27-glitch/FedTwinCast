@@ -1,7 +1,3 @@
-"""Candidate-level independent exact-sign audit. Frozen binary64 wire decoder operands.
-Check every group member / mask. No sampling, no model or candidate re-selection.
-Summaries are deterministic counts over a finite replay, never wireless probabilities.
-"""
 from review_comm import *
 import itertools
 ID=['model','task','seed']

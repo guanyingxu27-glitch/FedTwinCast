@@ -1,4 +1,3 @@
-"""Validation only. Neither cohort's held predictions are inputs."""
 import numpy as np
 from pathlib import Path
 import hashlib,itertools,json,csv,argparse

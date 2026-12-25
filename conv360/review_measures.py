@@ -1,8 +1,3 @@
-"""Paired model-delivery, accuracy, communication and timing audit.
-No model selection or interpolation. All selected rates come from sealed development manifests.
-A checkpoint used for a budget diagnostic is the LAST observation inside that budget.
-This diagnostic is distinct from the newly trained, budget-adjusted comparison in Fig.12(d).
-"""
 from review_inventory import *
 from review_tails import pct_ci,weights
 from math import comb
@@ -29,7 +24,6 @@ def dsummary(x,labels,stats,*,expected_seeds=None):
  return pd.DataFrame(rows)
 def yes(s):return int(s>0)
 def multiple(x):
- # Exact two-sided sign test (ties omitted), with n explicit.
  a=int(np.sum(x>0));b=int(np.sum(x<0));n=a+b
  return dict(ahead=a,behind=b,tied=len(x)-n,sign_p=min(1,2*sum(comb(n,k)for k in range(min(a,b)+1))/2**n))
 def metrics(source):
@@ -54,7 +48,6 @@ def metrics(source):
    out['received_improved']=np.r_[0,e[:,5].cumsum()][ticks]
   return out
 def ledger():
- # Common rate contrasts use a separate panel. These numbers describe the locked tuned settings.
  raw=[]
  for r in J.itertuples():
   part=metrics(origref(r))
@@ -65,7 +58,6 @@ def ledger():
  x=pd.concat(raw,ignore_index=True);assert len(x)==360*66
  out=save(x,'locked_curves')
  end=x[x['round']==360].copy()
- # Unrounded mean and seed-wise margins, including uncertainty. Do not infer equivalence from a point gap.
  st=[]
  for key,b in end.groupby(['model','task']):
   d={m:t.sort_values('seed').reset_index(drop=True)for m,t in b.groupby('method')}
@@ -92,7 +84,6 @@ def ledger():
  print('FTC vs Full B',a[['model','task','acc','acc_lo','acc_hi','reduction_total_B','reduction_down_B']].round(5).to_string(index=False))
  return x
 def early(d):
- # Minimum across measured updates in the first sixty rounds; recovery to the round-zero value.
  early=d[(d['round']>0)&(d['round']<=60)];first=d.iloc[0];late=d.iloc[-1]
  point=early.loc[early.accuracy.idxmin()]
  t=int(point['round'])
@@ -133,7 +124,6 @@ def targets(df,label):
  save(m,label+'_targets')
 
 def dose(panel,fields):
- # 360 selected runs, all checkpoints at their actual measured budgets.
  for link in fields:
   edges=['model','task','seed']
   compare=[]
@@ -151,7 +141,6 @@ def dose(panel,fields):
   v.loc[v.observed!=6,['acc','f1','ce']]=np.nan
   save(v,'summary_at_'+link)
 def bootmax(v):
- # Re-select highest external mean INSIDE each paired seed draw.
  a,w=weights(6);point=v.mean(0)
  z=a@v
  th=z[:,0]-z[:,1:].max(axis=1)
@@ -160,7 +149,6 @@ def bootmax(v):
  return dict(ref=ref,avg=point[0],best=point[1:].max(),gap=point[0]-point[1:].max(),gap_lo=l,gap_hi=u)
 def factorial(inv,strict=True):
  d=[];tim=[];earlyrows=[]
- # Until the serial studies finish, the exact original multiview locks stand in for the same results (no times).
  assert len(inv[inv['mode']=='cross'])==1044
  missing=[]
  if len(inv.query('mode=="serial"'))<360:

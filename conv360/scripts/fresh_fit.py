@@ -1,7 +1,3 @@
-"""Run the fixed cohort, checking schedules without requiring a first-cohort LR sweep.
-Preparations come from fresh.py prepare. No seed in this cohort has an LR search.
-Use this file for all training, not the legacy Paired constructor in viewtrain.py.
-"""
 from fresh import *
 class Replication(Refresh):
  def __init__(self,d,seed):
@@ -16,7 +12,6 @@ class Replication(Refresh):
   self.diffs=view.demo(A,B,head)
   self.newbank=None;self.sub=None
   self.roster=hashfields(owner,active,batches)
-  # Independently replay the full roster and minibatch stream before any learner runs.
   players=np.random.default_rng(88491+seed)
   assert np.array_equal(owner,players.permutation(64)%24)
   assert np.array_equal(np.sort(active.reshape(120,24),axis=1),np.broadcast_to(np.arange(24),(120,24)))

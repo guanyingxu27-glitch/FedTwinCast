@@ -1,6 +1,3 @@
-"""Independent training-seed check. Entry points are guard_train.py prepare/train.
-Uses the same reliable protocol as fresh.py. See GUARDED.txt for comparisons.
-"""
 from viewtrain import *
 import argparse,fcntl,math
 import shapeopt as so
@@ -23,15 +20,12 @@ assert gates['orientation']==sha(S/'orientation.py')and gates['plan']==sha(S/'OR
 assert gates['source']==sha(S/'pick_orientation.json') and json.loads((S/'pick_orientation.json').read_text())['selected']==winner
 pieces={'shaped':orient.prior_key(),'matched':'T0'+winner[-1],'shifted':winner}
 def intervention(d,seed,B,key):
- # Reload only the initialization/training/validation view. Never pass the
- # full held-out tensors to this optimizer. No peer-specific covariance.
  src=SimpleNamespace(held=False,dev=mv.read(seed,False))
  axes=[key[0]]+(['L']if key[1]=='1'else [])
  matrices={a:orient.operator(d,src,a)for a in axes}
  return orient.Oriented(B,key,matrices)
 order=['avg','right','ffa','flex','rot','fedex','fedotab','fedsb','shaped','matched','shifted']
 assert not set(SEEDS).intersection(SEEDSET) and set(aerial.NS)==set(SEEDS)
-# Configure the in-process bank for the new cohort; do not edit any experiment input.
 aerial.NS=SEEDSET
 def sources():
  return {**book(),**{k:sha(S/k) for k in ('uplink.py','rankpush.py','shapeopt.py','guard_train.py','orientation.py','guard_choice.json','ORIENT.txt','pick_orientation.json')}}
@@ -195,7 +189,6 @@ class Refresh(Paired):
      G=(ai@bi).mean(0);up=[flags[0]*SZ_A+flags[1]*SZ_B]*8
      sig.append(hasher(take(G)))
      state=(A,torch.zeros_like(B),(G,))
-     # Stopping at any plotted round would deliver a full aggregate. Continue via individual fits.
      if t<n:
       La,Lb,count,error=individual_otab(La,Lb,G);otab.append([count,24-count,error])
       down=[SZ_A]*count+[SZ_B]*(24-count)
@@ -246,7 +239,6 @@ class Replication(Refresh):
   self.diffs=view.demo(A,B,head)
   self.newbank=None;self.sub=None
   self.roster=hashfields(owner,active,batches)
-  # Independently replay the full roster and minibatch stream before any learner runs.
   players=np.random.default_rng(88491+seed)
   assert np.array_equal(owner,players.permutation(64)%24)
   assert np.array_equal(np.sort(active.reshape(120,24),axis=1),np.broadcast_to(np.arange(24),(120,24)))

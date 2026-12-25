@@ -1,10 +1,3 @@
-"""Fixed-task sensitivity after all method choices. No training or further selection.
-
-Run after strong.py, optionally adding the completed transport checks with --cap.
-The selection of the competitor is repeated within every subset and resample.
-Seed-only intervals hold the benchmark items and fixed training choices fixed.
-No interval here compensates for reusing evaluation items during development.
-"""
 import argparse,csv,itertools,math
 from pathlib import Path
 import numpy as np
@@ -20,7 +13,6 @@ def write(root,label,batch):
  print(label,len(batch))
 def run(out,cap):
  assert list(SEEDS)==list(range(62001,62007))
- # Collapse permutations into occupancy patterns, but use all multiplicities.
  ids=np.array(list(itertools.product(range(6),repeat=6)))
  choices=np.stack([(ids==k).sum(1)for k in range(6)],1)
  unique,mults=np.unique(choices,axis=0,return_counts=True)
@@ -82,7 +74,7 @@ def run(out,cap):
      if field=='acc':print(table,arm,scope,*[round(r[k],5)for k in ('effect','favorable','robust','conditional_low','conditional_high','last_four')])
  write(out,'conditional',records);write(out,'sensitivity',subsets);write(out,'equal_weight',totals)
 if __name__=='__main__':
- p=argparse.ArgumentParser(description=__doc__)
+ p=argparse.ArgumentParser(description='Fixed-task sensitivity after all method choices. No training or further selection.\n\nRun after strong.py, optionally adding the completed transport checks with --cap.\nThe selection of the competitor is repeated within every subset and resample.\nSeed-only intervals hold the benchmark items and fixed training choices fixed.\nNo interval here compensates for reusing evaluation items during development.\n')
  p.add_argument('results',type=Path);p.add_argument('--cap',action='store_true')
  a=p.parse_args()
  if not __debug__:raise RuntimeError('Keep assertions enabled')

@@ -1,4 +1,3 @@
-"""Remote-only corpus, representation and training workflow for FedTwinCast."""
 import os,sys,hashlib,io,csv,json,math,time,pathlib,platform,subprocess,collections
 from pathlib import Path
 os.environ.update(OMP_NUM_THREADS='2',MKL_NUM_THREADS='2',OPENBLAS_NUM_THREADS='2',TOKENIZERS_PARALLELISM='false',CUBLAS_WORKSPACE_CONFIG=':4096:8')
@@ -27,7 +26,6 @@ def record(p,data):
  t.write_text(json.dumps(data,indent=2,ensure_ascii=False,allow_nan=False)+'\n')
  t.replace(p)
 def select_split(labels,n,amount,rng):
- # Allocate by largest remainder, class index breaks ties deterministically.
  u=np.bincount(labels,minlength=n).astype('i8')
  take=u*amount//len(labels)
  order=np.argsort(-(u*amount%len(labels)),kind='stable')
@@ -73,7 +71,6 @@ def corpus():
  role[other[select_split(y[other],COUNT,SIZES[0],rng)]]=0
  if NAME=='clinc':
   assert np.all(np.bincount(y[role==0])==40) and np.all(np.bincount(y[role==1])==60)
- # Randomize within role, avoiding class-blocked calibration. Stable original id retained.
  idx=np.concatenate([rng.permutation(np.flatnonzero(role==r)) for r in range(4)])
  role,y=role[idx],y[idx]
  t=Tokenizer.from_file(str(MODEL/'tokenizer.json'))

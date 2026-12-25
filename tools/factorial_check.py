@@ -1,4 +1,3 @@
-"""Matched 2x2x2 intervention checks and reporting. See FACTORIAL.txt."""
 from paired_accuracy import *
 import collections
 AXES=('filter','upload','downlink')

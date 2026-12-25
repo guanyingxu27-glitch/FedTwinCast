@@ -1,4 +1,3 @@
-"""Validation-only experiment. Fixed learning rate, full downlink, paired seeds."""
 import numpy as np, argparse, itertools
 from pathlib import Path
 from shape_check import sha,get,table

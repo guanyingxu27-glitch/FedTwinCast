@@ -1,4 +1,3 @@
-"""Protocol-preserving extraction of CellReplay downlink opportunities."""
 from pathlib import Path
 import numpy as np,zipfile,json,hashlib
 from dataclasses import dataclass
@@ -40,8 +39,6 @@ def service(data,time):
     base=(data.base[j].astype('f')+ratio*(data.base[j+1]-data.base[j]).astype('f')).astype('i8')
     extra=data.release[j]
     d=base[...,None]+extra
-    # A missing suffix would require the heavy-queue branch. Declare unserved
-    # beyond the measured light train, log bounds, and verify held-out coverage.
     return np.where(extra<0,10**6,d),j
 
 def opportunities(size):
@@ -69,7 +66,6 @@ def cell_data():
    rows,idx=service(d,t)
    np.testing.assert_equal(idx,z['source'][p])
    np.testing.assert_equal(rows[...,IX],z['delivery'][p])
-   # All opportunities, including a possibly unserved suffix, are retained.
    ix.append(idx);delays.append(rows)
    masks=(rows[...,tableidx]<=deadline).transpose(2,0,1,3).astype('i4')
    assert np.array_equal(masks[0],masks[1])

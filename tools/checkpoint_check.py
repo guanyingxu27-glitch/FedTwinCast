@@ -1,7 +1,3 @@
-"""An exploratory comparison at a common, cost-derived delivery checkpoint.
-Select the round using only the byte ledgers. Reuse the locked selections.
-Stage 'initial' does not read any score produced by the replication campaign.
-"""
 from evolution import *
 from fresh_check import COHORT,trace
 def early(q,ceiling,t):
@@ -22,8 +18,6 @@ def early(q,ceiling,t):
  y=q['ty'];p=q['tpred'];m=q['test']
  scorecheck(y,p,m,SPEC[t][0])
  scorecheck(q['vy'],q['vpred'],q['valid'],SPEC[t][0])
- # At 240 the CE is an aggregate read directly from the trajectory.
- # The saved per-request CE is the 360-round endpoint, never use it here.
  return p[index],m[index]*[100.,100.,1.],totals[j-1,4:],int(totals[245,8])
 def measure(root,out,scripts,both,models=MODELS,tasks=TASKS):
  rows=[];results=[];tab=[];sweep=[]

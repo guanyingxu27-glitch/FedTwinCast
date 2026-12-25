@@ -1,4 +1,3 @@
-"""Fixed gain policy versus no-feedback original on identical reliable streams."""
 from review_figures import *
 from matplotlib.ticker import MaxNLocator
 def benefit():
@@ -24,7 +23,6 @@ def changes():
   raw=x[x.method==m];assert len(raw)==36*66
   q=raw.groupby('t')[['loss','fix','argmax','n']].sum()
   assert q.index[-1]==360 and (q.loc[q.index<14,'argmax']==0).all()
-  # Trials share target sequences and participants; keep both directions.
   for y,c,k,mark in [('fix',C,1,'o'),('loss',R,-1,'s')]:
    a.plot(q.index,k*q[y].cumsum(),marker=mark,ms=3.25,mfc=c if k==1 else 'white',mec=c,mew=.7,
        markevery=(1 if k==1 else 4,6),color=c,ls='-'if k==1 else '--',lw=1.1)

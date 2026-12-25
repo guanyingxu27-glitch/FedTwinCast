@@ -1,4 +1,3 @@
-"""Typeset the paired checks with their vector figures and source tables."""
 from review_figures import *
 import shutil,subprocess,tempfile
 import pymupdf as fitz
@@ -56,4 +55,3 @@ def grid(title,fields,dat,small=9.3):
  x.extend(row(r) for r in dat)
  x.append(r'\bottomrule\end{tabular*}\par}')
  pages[-1].append('\n'.join(x))
-

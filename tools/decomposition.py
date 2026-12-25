@@ -1,7 +1,3 @@
-"""Fixed-rate validation decomposition. Each contrast changes ONE factor,
-and every endpoint uses the same participants, steps and labels.
-No use of test predictions and no selection among the measured seeds.
-"""
 from verify import *
 from collections import defaultdict
 order=['original','reference','down','uplink']

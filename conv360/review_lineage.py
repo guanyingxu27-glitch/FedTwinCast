@@ -1,7 +1,3 @@
-"""Check the scope of common targets using archived 360-round target digests.
-Targets are matched within a link experiment, not imposed across all links.
-This reader performs no new model inference or training.
-"""
 from paired_links import ARMS,get,DATA
 import numpy as np,pandas as pd,hashlib,itertools
 from pathlib import Path

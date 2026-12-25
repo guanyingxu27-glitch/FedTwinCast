@@ -1,4 +1,3 @@
-"""Verify the post-grid sensitivity. Preserve primary tables and rate locks."""
 from verify import *
 from paired_accuracy import mixed,NAMED
 class Extension(Trial):
@@ -6,7 +5,6 @@ class Extension(Trial):
   self.extra=self.a/'shared_range'/self.x/self.t
   self.p=self.extra/'selection.json'
  def readout(self,sd,held):
-  # The fixed features are still those prepared after the original first lock.
   primary=Trial(self.a,self.s,self.x,self.t)
   return primary.readout(sd,held)
  def getfile(self,kind,seed,m,k):

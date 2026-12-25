@@ -1,8 +1,3 @@
-"""Budget at 360 uploads by the frozen rank-four protocol, including initialization,
-headers, final delivery, client messages and feedback. No sampling of future packets.
-Use the matched validation-only run to reproduce the exact last feasible prefix
-of each of the seven training schedules. Then lock one rate per algorithm.
-"""
 from viewtrain import *
 import argparse
 POOL=DIR/'totalcap'/SZ/TASK
@@ -154,7 +149,6 @@ class Check(Paired):
      G=(ai@bi).mean(0);up=[flags[0]*SZ_A+flags[1]*SZ_B]*8
      sig.append(hasher(take(G)))
      state=(A,torch.zeros_like(B),(G,))
-     # Stopping at any plotted round would deliver a full aggregate. Continue via individual fits.
      if t<n:
       La,Lb,count,error=individual_otab(La,Lb,G);otab.append([count,24-count,error])
       down=[SZ_A]*count+[SZ_B]*(24-count)

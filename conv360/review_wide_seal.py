@@ -1,6 +1,3 @@
-"""Freeze the seven-rate grid separately for each backbone and task using validation rows only.
-The held-out pass may run only for the rate identified by a matching file.
-"""
 from review_inventory import *
 from collections import Counter
 import sys
