@@ -1,0 +1,37 @@
+{
+  "historical": {
+    "actions": {
+      "q15": "aa7fe850001672447c61fc9b9dfb9f1f09851442785e61dda756436aed748977",
+      "q30": "bbc2ccf97b8a38e7a68e29d51bfeb223132e490609a061c24f3437daf3146619"
+    },
+    "locks": {
+      "q15_banking": {
+        "index": 1,
+        "sha256": "6184b4b29b62eac14d2203e51cf6a2c34ade9752db4b82b01d42cb5aceff6b65"
+      },
+      "q15_clinc": {
+        "index": 2,
+        "sha256": "a95c8781c2b3dc8f8c98bdf83e15f1932ef46cd5331da795292830e73532618b"
+      },
+      "q15_massive": {
+        "index": 4,
+        "sha256": "3ad5e50b8bf9a44648a4a69e900cfad5edf44f50ed3509bae8a7dd2273969fdd"
+      },
+      "q30_banking": {
+        "index": 0,
+        "sha256": "b95edaa6ac13ba3a38d8f793804a7619ff5592383fb2044831a7b00a0c72939d"
+      },
+      "q30_clinc": {
+        "index": 0,
+        "sha256": "839257c210cf4acbed030f93e4744be14278a096ce121a11b7e858c1adfc01fd"
+      },
+      "q30_massive": {
+        "index": 2,
+        "sha256": "cf63017da8e7c8a5ff22d92e03911636fa7099e6de8e95c1c8ff63f084a967e4"
+      }
+    },
+    "transfer": "10776402af10f506d7f67c1954f956eea9134d6cc28cdcc83e1694ba7f576b02"
+  },
+  "protocol": "42af7422521f1d743b63384c2df79400dc204fa80138dde84648ffd35b0d5c13",
+  "short": "3a2c136231854f150d88c429e0bcb7b209fbca15d55982550fe9712f82d74dad"
+}

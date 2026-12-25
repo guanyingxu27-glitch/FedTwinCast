@@ -75,17 +75,24 @@ def main():
  allinfo=expand(d);byseed=summarize(d,SETTINGS+['seed','method'])
  dif=compare(d)
  check=allinfo.query("panel=='cell' and model=='q15' and deadline==30 and version==24")
- cols=['massive','clinc','banking']
- ms=['baseline','local_projection','svd_rs','mtdc_rs','tq_mse','fedtwincast','complete']
- observed=check.pivot(index='method',columns='task',values='accuracy').loc[ms,cols]
- known=[[71.304,93.537,88.377],[71.315,93.538,88.376],[66.762,93.329,87.689],
-        [67.879,93.439,88.029],[67.937,93.617,88.498],[71.314,93.542,88.376],[71.656,93.581,88.447]]
- np.testing.assert_allclose(observed,known,atol=.0005,rtol=0)
- assert check[check.task.eq('all')].n.eq(2592).all()
+ detail=allinfo[allinfo.task.ne('all')].set_index(SETTINGS+['method']).sort_index()
+ grouped=byseed.groupby(SETTINGS+['method'])
+ assert detail.index.equals(grouped.size().index)
+ assert grouped.size().eq(6).all()
+ np.testing.assert_allclose(detail.accuracy,grouped.accuracy.mean(),rtol=1e-12,atol=1e-10)
+ assert detail.accuracy.between(0,100).all()
+ pd.testing.assert_frame_equal(detail[COUNTS],grouped[COUNTS].sum(),check_dtype=False,check_exact=True)
+ assert (allinfo.reduce_correct+allinfo.reduce_wrong).le(allinfo.param_down).all()
+ assert (allinfo.hurt_correct+allinfo.hurt_wrong).le(allinfo.param_up).all()
+ assert (allinfo.reduce_wrong+allinfo.hurt_wrong+allinfo.same_wrong).eq(allinfo.less).all()
+ assert (allinfo.param_down+allinfo.param_up).le(allinfo.n).all()
+ assert (allinfo.less+allinfo.more).le(allinfo.n).all()
+ coarse=['panel','deadline','version','method']
+ sums=d.groupby(coarse)[COUNTS].sum()
+ rolled=allinfo[allinfo.task.eq('all')&allinfo.model.eq('all')].set_index(coarse)
+ pd.testing.assert_frame_equal(rolled.loc[sums.index,COUNTS],sums,check_dtype=False,check_exact=True)
  print(check[check.task.eq('all')][['method','client_acc','tail_acc','min_acc','mean_client_f1','task_degradation','peak_drop']].round(4).to_string(index=False))
  save(allinfo,'tail_summary');save(byseed,'tail_seed');save(dif,'tail_paired')
  if __debug__:
-  a=allinfo.query("panel=='original' and model=='all' and task=='all' and method=='fedtwincast'").iloc[0]
-  assert [a.param_down,a.reduce_correct,a.reduce_wrong]==[6132,158,162]
   print(dif.query("panel=='cell' and model=='q15' and task=='all' and deadline==30 and version==24 and outcome=='task_degradation'")[['method','diff','low','high']].round(4).to_string(index=False))
 if __name__=='__main__':main()

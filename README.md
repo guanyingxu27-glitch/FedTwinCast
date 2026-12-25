@@ -37,6 +37,18 @@ trace. Classification accuracy is evaluated separately.
 This guide covers training and wireless replay. See [REVIEW.md](REVIEW.md)
 for supplementary experiments, numerical checks and plots.
 
+For the **360-round paired wireless evaluation**, follow the
+[replay and independent counting guide](paired360/README.md). It includes
+two distinct workflows for replaying frozen actions and regenerating them.
+The input audit alone does not verify any prediction or performance claim.
+
+**Rate selection.** The primary multiview comparison selects rates on
+validation data for the six external methods, Full B and FedTwinCast.
+FTC-R4 inherits the FedTwinCast choice for the same model and task.
+FTC-R4+ uses a separate two-rate comparison (0.004 and 0.012).
+The common seven-rate sweep belongs to the classifier ablation.
+See [the evaluation protocol](REVIEW.md) for the separate study designs.
+
 ## What the comparison measures
 
 - The **decoder** claim concerns a block-weighted squared error of the

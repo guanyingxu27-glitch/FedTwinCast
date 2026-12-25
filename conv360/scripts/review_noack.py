@@ -25,6 +25,54 @@ class Control:
   assert all(np.all(x==x[0]) for x in self.state)
   return self.state[0],C
 
+
+def _diagnose(fn):
+ from functools import wraps
+ @wraps(fn)
+ def checked(d,sd,alias,out):
+  try:
+   return fn(d,sd,alias,out)
+  except Exception as error:
+   try:
+    import json, linecache, math, tempfile, time
+    from pathlib import Path
+    tb=error.__traceback__.tb_next
+    state=tb.tb_frame.f_locals
+    cause=tb
+    while cause.tb_next is not None:
+     cause=cause.tb_next
+    line=linecache.getline(cause.tb_frame.f_code.co_filename,cause.tb_lineno).strip()
+    event=dict(script='review_noack',model=SZ if SZ in ('q15','q30') else None,
+               task=TASK if TASK in ('massive','clinc','banking') else None,seed=int(sd),method=alias if alias in ('fedtwincast','low','shaped') else None,
+               round=state.get('t'),time_ns=time.time_ns(),exception=type(error).__name__,
+               line=tb.tb_lineno,origin_line=cause.tb_lineno,check='execution')
+    if isinstance(error,AssertionError):
+     event['check']='assertion'
+     if line.startswith('assert np.all(loss0>=loss1)'):
+      event['check']='loss_consistency'
+      delta=state['loss1']-state['loss0']
+      peak=float(delta.max())
+      if peak>0:
+       event['check']='per_client_protection'
+      event.update(violations=int((delta>0).sum()),max_increase=peak if math.isfinite(peak) else None)
+     elif 'zip(other.state,twin.state)' in line or 'for x in self.state' in line:
+      event['check']='cache_consistency'
+     elif 'np.array_equal(saved,orig)' in line:
+      event['check']='decoded_state_consistency'
+    text=json.dumps(event,sort_keys=True,allow_nan=False)
+    folder=Path.cwd()/'failures'
+    folder.mkdir(mode=0o700,exist_ok=True)
+    if folder.resolve()!=folder:
+     raise OSError('Invalid failure directory')
+    with tempfile.NamedTemporaryFile(mode='w',encoding='utf-8',dir=folder,prefix='review_noack-',suffix='.json',delete=False) as report:
+     report.write(text+'\n')
+   except Exception:
+    if hasattr(error,'add_note'):
+     error.add_note('Could not save the failure record.')
+   raise
+ return checked
+
+@_diagnose
 def experiment(d,sd,alias,out):
  torch.cuda.reset_peak_memory_stats();start=clock()
  eqrun.key=(SZ,TASK,sd,alias);zero_audit.clear();subnormal_audit.clear();fp_events.clear()

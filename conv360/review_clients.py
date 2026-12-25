@@ -81,7 +81,8 @@ def client_eval(pk,y,who,prob,names,ps,dp=None,ref=None,bytes_=None):
   if m=='complete':
    assert np.all(ps[j]==0)
   if m=='fedtwincast':assert not worse.any(),(pk,d.max())
-  assert np.all(~u[diff[j]==0]) or m not in RULES
+  assert (y0[j]>=-correct[0]).all() and (y0[j]<=sz-correct[0]).all()
+  assert (fix[j]+brk[j]<=sz).all()
   yield dict(**pk,method=m,bytes=bytes_[m]if bytes_ else np.nan,n=N,n_test=int(sz.sum()),
     accuracy=micro[j],task_f1=mac[j],client_acc=ac[j].mean(),min_acc=ac[j].min(),tail_acc=tail(ac[j])@ac[j],
     tail3_acc=np.sort(ac[j])[:3].mean(),base_tail_acc=bottom[j],fixed_tail_delta=bottom[j]-bottom[0],
@@ -139,17 +140,29 @@ def overlap():
  for it in (pairs15('main_panels_v1.tar.gz',['main']),pairs30(['main'])):
   for size,p,z,sha in it:
    task,part,sd,ix=fields(p)
-   dx=z['outcome'][:,:,:,1].transpose(1,0,2);assert dx.shape==(5,11,24) and np.all(dx[0]==0) and np.max(dx[4])<=0
+   dx=z['outcome'][:,:,:,1].transpose(1,0,2)
+   assert dx.shape==(len(RULES),11,N) and np.isfinite(dx).all() and np.all(dx[0]==0) and np.max(dx[4])<=0
    good=dx<0;bad=dx>0
    for j,m in enumerate(RULES):
     v.append(dict(model=size,task=task,seed=sd,link=ix,method=m,n=dx[j].size,helped=good[j].sum(),hurt=bad[j].sum(),
       both=(good[j]&good[4]).sum(),extra=(~good[j]&good[4]).sum(),foregone=(good[j]&~good[4]).sum(),relief=(bad[j]&good[4]).sum(),
       sum_decrease=-dx[j][good[j]].sum(),sum_increase=dx[j][bad[j]].sum(),net=-dx[j].sum(),peak=dx[j].max(),sha=sha))
- d=pd.DataFrame(v);assert len(d)==2700
+ d=pd.DataFrame(v)
+ keys=['model','task','seed','link']
+ assert len(d)==2*3*6*15*len(RULES) and not d.duplicated(keys+['method']).any()
+ assert d.groupby(keys).method.nunique().eq(len(RULES)).all()
+ assert d.n.eq(11*N).all() and (d.helped+d.hurt).le(d.n).all()
+ assert (d.both+d.foregone).eq(d.helped).all()
+ reference=d[d.method=='fedtwincast'].set_index(keys).helped
+ assert np.array_equal(d.both+d.extra,reference.reindex(pd.MultiIndex.from_frame(d[keys])))
+ assert d.relief.le(d.extra).all() and d.relief.le(d.hurt).all()
+ scale=d.sum_decrease+d.sum_increase
+ assert ((d.net-(d.sum_decrease-d.sum_increase)).abs()<=1e-12*(1+scale)).all()
  w=d.groupby('method',sort=False).sum(numeric_only=True).reset_index()
  print(w[['method','helped','hurt','both','extra','foregone','sum_decrease','sum_increase','net']].to_string(index=False))
- assert w.helped.tolist()==[0,60134,58352,58068,57738] and w.hurt.tolist()==[0,7722,501,87,0]
- assert w.n.eq(142560).all()
+ assert set(w.method)==set(RULES) and w.n.nunique()==1
+ assert (w.both+w.foregone).eq(w.helped).all()
+ assert (w.both+w.extra).eq(w.loc[w.method=='fedtwincast','helped'].item()).all()
  save(d,'opportunity_panel')
  f=d.groupby(['model','task','method'],sort=False).sum(numeric_only=True).reset_index()
  for e,name in [(f,'opportunity_by_task'),(w,'opportunity_total')]:

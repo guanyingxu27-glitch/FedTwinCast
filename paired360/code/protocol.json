@@ -1,0 +1,40 @@
+{
+  "id": "FedTwinCast-paired360-20261222",
+  "purpose": "Post-review exploratory comparison on the archived conventional-head transfer, not a new validation sweep. Frozen prior test data. No retraining choices from results.",
+  "inputs": "Use the earlier 360-round transfer training protocol, metadata and selected on-wire codes. Independently replay the same training and regenerate all emitted packets for both selected branches. Require sha256 matches for each target, old, Single and FedTwinCast datagram sequence, test predictions at every archived checkpoint (reference and FedTwinCast) and last Single. No held-out data to pick actions. Failure quarantines the entire run.",
+  "models": [
+    "q15",
+    "q30"
+  ],
+  "tasks": [
+    "banking",
+    "clinc",
+    "massive"
+  ],
+  "seeds": [
+    62001,
+    62002,
+    62003,
+    62004,
+    62005,
+    62006
+  ],
+  "links": 15,
+  "clients": 24,
+  "rounds": 360,
+  "deadline_ms": 8,
+  "masks": "899234e5537f16aff6fd04b9ce2ef74d2a8fd32eb28af55c03182dec45d5b33b",
+  "methods": [
+    "Original",
+    "Single",
+    "FedTwinCast",
+    "Local projection"
+  ],
+  "local": "Use original 16-bit coefficients and interval sweep in local_projection.py with byte-counted frames. Every round beginning at t=1. Local has no feedback and neither alteration writes to persistent state. Single and FedTwinCast switch at t=13 after request at 12 and may change gains from t=14.",
+  "primary": "All test queries at every version 1 to 360. Net avoided errors = corrected minus introduced on exactly paired requests; contrast = FTC minus comparator for accuracy, comparator minus FTC for CE and error counts. Negative avoided errors means more mistakes. Report per 1e6 replays, micro counts, equal task/model/seed/link-weighted estimates. Positive results in one endpoint are not a task guarantee. Also t14:360, t360, disjoint 60-round periods, absolute macro F1, client tail and drops vs Original (strict, 1pp), parameter and task co-occurrence. Report zero denominators as missing.",
+  "precision": "Reuse same coverage of testing requests in all branches, aggregate repeated tests; no unique-user interpretation. Paired intervals use ordered n=6 seed bootstrap, conditional on fixed datasets and these traces. Report per panel and hardware and sensitivity to jointly resampling panels and seeds. No multiplicity-adjusted claim or new population sample.",
+  "strata": "Four recorded testbed families, loss bins [0,25), [25,50), [50,75), [75,100] percent per link over run; current zero, complete, otherwise longest missing run 1-2 vs 3-9 of 10; prior outage streak 0,1-2,3+ consecutive all-lost evaluated releases. No claim of continuous 5G measurement between sampled bursts.",
+  "protocol": "Each t budget 9584 B (downlink 8432, feedback 41N + 40 + actual payload when enabled), max payload 128 at N=24. Training upload shared, control request and physical network latency outside this delivery budget. Also enumerate switch times with fixed total vs fixed payload and bit-packed bytes. N beyond 24 recombines recorded links; not independent testbeds.",
+  "time": "Report amortized traffic, peaks, non-overlapping paired server timings with history length and client count. Separate estimates from measured timings. A 1s cycle is not an 8ms reception deadline. No mobile device or propagation timing.",
+  "license": "MIT, FedTwinCast authors"
+}

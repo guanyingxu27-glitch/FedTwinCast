@@ -20,26 +20,39 @@ def case(row,first):
  assert r['sha']==fingerprint(p) and r['study']==fingerprint(P0) and r['codes'][fork.name]==fingerprint(fork)
  assert r['plan']==fingerprint(PP) and r['selection']==fingerprint(selection(x,t))
  assert (r['size'],r['task'],r['seed'],r['method'])==(x,t,sd,m) and r['rate']==locked(x,t,m)
- assert n==360 and extra==(0 if m=='fedtwincast'else 12)
+ assert n==pp['base_rounds'] and isinstance(extra,int) and extra>=0
  with np.load(p,allow_pickle=False)as a,np.load(ref,allow_pickle=False)as b:
   verifyacc(b)
   for name in ['ticks','test','tpred','ty','wire','effects','readout','sensitivity','roster']+(['uplink']if m!='fedtwincast'else []):
    assert np.array_equal(a[name][:n]if name=='uplink'else a[name],b[name]),(p,name)
-  for name in ['cost','server','rates']:assert np.array_equal(a[name][:360],b[name]),(p,name)
+  for name in ['cost','server','rates']:assert np.array_equal(a[name][:n],b[name]),(p,name)
   assert np.array_equal(a['wire'][:13],a['alternate'][:13])
   z=a['cost'];v=a['cost0'];assert u==len(v)==len(a['alternate'])==len(a['server'])==len(a['rates'])
-  assert len(a['states'])==360 and np.isfinite(a['errors']).all()
+  assert len(z)==n and a['errors'].shape==(n,2) and np.isfinite(a['errors']).all()
+  states=a['states']
+  assert states.shape==(n,) and all(len(s)==64 and set(s)<=set('0123456789abcdef') for s in states)
+  if 'twin_states' in a.files:
+   assert np.array_equal(states,a['twin_states'])
+   state_equal=int(np.count_nonzero(states==a['twin_states']))
+  else:
+   state_equal=len(states)
+  assert len(a['ticks'])==len(a['test'])==len(a['tpred'])==len(a['baseline'])==len(a['original'])
+  assert np.all(a['ticks'][1:]>a['ticks'][:-1])
   assert np.all(a['errors'][:,0]>=a['errors'][:,1]) and np.allclose(a['errors'][:,1]-a['errors'][:,0],a['effects'][:,4],rtol=1e-12,atol=1e-12)
   for c in (z,v):assert np.all(c[:,8]==c[:,4:8].sum(1))
   assert np.array_equal(v[:n,[0,1,2,4,5,6]],z[:n,[0,1,2,4,5,6]]) and np.all(v[:,[3,7]]==0)
   assert np.array_equal(z[:,3],z[:,7]) and np.array_equal(z[:,8]-v[:n,8],z[:,7])
-  assert np.all(v[:,6]==np.arange(1,u+1)*8432) and np.all(v[:,5]==np.arange(1,u+1)*(2184960 if not extra else 21376))
-  assert v[-1,8]<=z[-1,8]<v[-1,8]+v[-1,8]-v[-2,8] and z[-1,7]==379164
+  assert np.all(v[:,6]==np.arange(1,u+1)*8432) and np.all(v[:,5]==np.arange(1,u+1)*(2184960 if m=='fedtwincast' else 21376))
+  fees=np.diff(z[:,7],prepend=0)
+  unit=v[-1,8]-v[-2,8]
+  assert np.all(fees>=0) and unit>0 and np.all(np.diff(v[:,8])==unit)
+  assert divmod(int(fees.sum()),int(unit))==(extra,r['rem'])
+  assert v[-1,8]<=z[-1,8]<v[-1,8]+unit
   assert z[-1,8]-v[-1,8]==r['rem']
   assert (not extra)or np.allclose(a['rates'][n:],r['rate']*.02,atol=1e-12,rtol=0)
   main=dict(model=x,task=t,method=m,seed=sd,rate=r['rate'])
   status=dict(**main,wire=z[-1,8],ack=z[-1,7],nominal=v[n-1,8],noack_B=v[-1,8],
-              more=extra,left=r['rem'],state_equal=360,matched_checks=66,protected=int((a['errors'][:,0]>a['errors'][:,1]).sum()),sha=r['sha'],source=row.sha)
+              more=extra,left=r['rem'],state_equal=state_equal,matched_checks=len(a['ticks']),protected=int((a['errors'][:,0]>a['errors'][:,1]).sum()),sha=r['sha'],source=row.sha)
   y=a['ty'].astype('i8')
   records=[];pairs=[]
   def changes(p0,p1,a0,a1):
@@ -53,7 +66,8 @@ def case(row,first):
    assert abs(diff['diff_acc']-100*(diff['fix']-diff['loss'])/len(y))<1e-12
    if rnd<14:assert diff['argmax']==0 and diff['diff_ce']==0
    records.append(dict(**main,t=rnd,**diff))
-  assert rnd==360
+   assert diff['fix']+diff['loss']<=diff['argmax']<=diff['n']
+  assert rnd==n
   pairs.append(dict(**main,rule='rounds',**diff))
   check(a['noack_pred'].astype('i8'),y,a['noack_final'])
   alt=changes(a['noack_pred'],p1,a['noack_final'],z1)
@@ -79,7 +93,11 @@ def study(sizes,strict):
  a=save(pd.DataFrame(s),'noack_audit')
  b=save(pd.DataFrame(curve),'noack_checkpoints')
  g=save(pd.DataFrame(pairs),'noack_pairs')
- assert len(a)==108 and a.protected.between(0,347).all()
+ assert len(a)==len(given) and a.protected.between(0,pp['base_rounds']-13).all()
+ case_id=['model','task','seed','method']
+ audit=a.set_index(case_id).sort_index()
+ assert audit.index.is_unique and audit.matched_checks.eq(b.groupby(case_id).size()).all()
+ assert (a.wire-a.nominal).eq(a.ack).all() and (a.wire-a.noack_B).eq(a.left).all()
  lab=['model','task','method','rule'];fields=['acc','f1','ce','orig_acc','orig_f1','orig_ce','diff_acc','diff_f1','diff_ce']
  summary=dsummary(g,lab,fields)
  per=g.groupby(lab).agg(n=('n','sum'),fix=('fix','sum'),loss=('loss','sum'),argmax=('argmax','sum')).reset_index()
@@ -94,10 +112,14 @@ def study(sizes,strict):
   dd=out.assign(down=out.diff_acc<0,up=out.diff_acc>0).groupby(u).agg(events=('n','size'),n=('n','sum'),fix=('fix','sum'),loss=('loss','sum'),changed=('argmax','sum'),worse=('down','sum'),better=('up','sum'),acc=('diff_acc','mean'),f1=('diff_f1','mean'),ce=('diff_ce','mean')).reset_index()
   save(dd,'noack_'+start)
  z=pd.DataFrame(gaps)
- assert len(z)==108*360 and np.all(z.baseline>=z.working) and (z.baseline>0).all()
- assert np.array_equal(z.baseline>z.working,z.t>=14)
+ assert len(z)==len(a)*pp['base_rounds'] and np.all(z.baseline>=z.working) and (z.working>=0).all()
+ assert not z.duplicated(case_id+['t']).any()
+ assert z.t.between(1,pp['base_rounds']).all()
+ assert z.loc[z.t<14,'baseline'].eq(z.loc[z.t<14,'working']).all()
+ counts=z.assign(improved=z.baseline.gt(z.working)).groupby(case_id).improved.sum()
+ assert counts.index.equals(audit.index) and counts.eq(audit.protected).all()
  z['decrease']=z.baseline-z.working
- z['relative_pct']=100*z.decrease/z.baseline
+ z['relative_pct']=100*z.decrease/z.baseline.where(z.baseline>0)
  save(z,'noack_parameters')
  strata=['model','task','seed','method','t']
  cols=['n','fix','loss','argmax','diff_acc','diff_f1','diff_ce']
@@ -111,7 +133,11 @@ def study(sizes,strict):
    correct=('fix','sum'),broken=('loss','sum'),flips=('argmax','sum'),freq_up=('up','sum'),freq_down=('down','sum'),
    baseline=('baseline','median'),working=('working','median'),decrease=('decrease','median'),relative_pct=('relative_pct','median'),
    acc_pp=('diff_acc','mean'),f1_pp=('diff_f1','mean'),ce=('diff_ce','mean')).reset_index()
- assert np.array_equal(k.points,720*(1+2*(k.method=='all'))) and k.n.nunique()==2
+ methods=k[k.method!='all'];pooled=k[k.method=='all'].set_index('third').sort_index()
+ assert methods.points.eq(out.groupby('method').size().reindex(methods.method).to_numpy()//3).all()
+ additive=['points','n','correct','broken','flips','freq_up','freq_down']
+ pd.testing.assert_frame_equal(pooled[additive],methods.groupby('third')[additive].sum(),check_dtype=False,check_exact=True)
+ assert (k.correct+k.broken).le(k.flips).all() and k.flips.le(k.n).all()
  save(k,'noack_thirds')
  print(q[['method','rule','diff_acc','diff_acc_lo','diff_acc_hi','diff_f1','diff_ce','fix','loss']].round(6).to_string(index=False))
 if __name__=='__main__':

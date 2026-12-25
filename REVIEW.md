@@ -14,6 +14,32 @@ share the initial target and already show differences at round two.
 The supplementary analysis reads those stored results without retraining.
 See wire_trajectories.csv and wire_groups.csv.
 
+### Historical values and new measurements
+
+For the full-round comparison with Single and Local projection, use
+[paired360](paired360/README.md). The conventional-head transfer, the
+multiview training comparison and the classifier ablation use different
+protocols. Reusing the same test split with fresh training seeds measures
+sensitivity to training randomness.
+
+Earlier report templates included fixed numbers and assertions about
+observed outcomes. The updated review pages derive the reported values
+from their input tables. For a separate regression check on an existing
+review directory, run the following from this checkout.
+
+```bash
+python tools/check_archived_metrics.py "$T"
+python tools/check_archived_metrics.py "$T" --only opportunity_total
+```
+
+The targets in `tools/archived_metrics.json` record historical counts
+and rounded percentages. Only the optional comparison tool reads them.
+Differences and missing tables yield a nonzero exit code. Use the
+per-run checks below to investigate them. Matching a published number
+does not authenticate its underlying data. A legacy receipt records the
+source that generated it. Keep matching historical code and receipts
+together and stage the updated code in a separate, empty directory.
+
 ## 1. Check the results without a GPU
 
 Point `T` at the `conv360/tables/review` directory in the results archive.

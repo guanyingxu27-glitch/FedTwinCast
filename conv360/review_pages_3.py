@@ -1,9 +1,10 @@
 from review_pages import *
 def group3():
+ h=read('head_effects').query("regime=='fixed'")
  header('换用同一分类头，哪些变化仍可归于交付？','贡献归属　/　同一步长的配对对照',
  r'两种分类头分别与六种外部方法、完整右因子、FedTwinCast、FTC-R4、FTC-R4+ 交叉。固定每种方法自己的基准步长，四个内部配置均取 0.004。各配置每个种子训练 360 轮，匹配训练分区、批次和参与终端。')
  panel('R21-Readout','多视图头减常规头，百分比准确率之差以百分点计',
- r'每个面板内两种模型共用横轴。全部 60 个配对均值为正，最小 1.87，最大 27.56。六种外部方法同样受益。换头同时改变训练时的得分与梯度，含分块权重重估，不能将差值解释为单独更换末轮分类器的效果。')
+  f'每个面板内两种模型共用横轴。{len(h)} 个配对均值中有 {whole(h.acc.gt(0).sum())} 个为正，范围为 {prec(h.acc.min())} 至 {prec(h.acc.max())} 个百分点。换头同时改变训练时的得分与梯度，含分块权重重估，不能将差值解释为单独更换末轮分类器的效果。')
  panel('R22-FixedSteps','每一步均沿用前一配置的其他部分，横线为条件于当前划分的配对区间',
  r'从左至右依次为 FedTwinCast 减完整右因子、FTC-R4 减 FedTwinCast、FTC-R4+ 减 FTC-R4。第一步以十包全收替代完整下发，第二步加入秩四上传，第三步改变中心更新。')
  d=[]
@@ -12,14 +13,18 @@ def group3():
   d.append([dict(delivery='十包下发',uplink='秩四上传',server='中心调节')[r.Index]]+[rfmt(u)for u in ['single','multi','interaction']])
  grid('先对每个种子的六组任务等权平均，再按种子配对重抽。交互为两种分类头下效应之差（多视图减常规）',
       ['增量处理','常规头','多视图头','交互'],d)
- note(r'固定中心步长时，秩四上传和中心调节的平均准确率差均为负。正文中的三因素消融另以 FTC-R4+ 的步长为条件，且每次固定另两项开启，比较对象不同。')
+ note('表中在固定中心步长下比较相邻配置。正文中的三因素消融另以 FTC-R4+ 的步长为条件，且每次固定另两项开启，比较对象不同。')
 
- header('交叉熵与准确率对步长和下发方式的响应不同','训练动态　/　早期回落与长期性能',
- r'3B 在 MASSIVE 上出现较大回落。用相同分类头和三档步长分别运行完整右因子和十包全收对照，检查早期波动是否只出现在采用接收缓存的配置。')
+ delivery=read('delivery_totals')
+ delivery=delivery[(delivery.method==FTC)&(delivery.reference=='right')]
+ assert len(delivery)==6 and not delivery.duplicated(['model','task']).any()
+ includes=delivery.acc_lo.le(0)&delivery.acc_hi.ge(0)
+ header('交叉熵与准确率怎样随步长和下发方式变化？','训练动态　/　早期回落与长期性能',
+  '在 3B 的 MASSIVE 任务上，用相同分类头和三档步长分别运行完整右因子和十包全收对照，检查早期波动是否只出现在采用接收缓存的配置。')
  panel('R23-Early','多视图头，前 60 轮各测试检查点的六种子均值',
- r'虚线和实线分别给出完整右因子与 FedTwinCast，符号表示步长。取 0.008 时，两种配置的六个种子都曾跌破初始准确率，最迟在第 9、15 轮重新达到初始值。常规头下，两种配置在三档步长均未出现这一回落。')
+  '虚线和实线分别给出完整右因子与 FedTwinCast，符号表示步长。早期回落按每个种子的最低准确率是否低于其初始值判定。下表列出各步长的回落次数，避免均值曲线掩盖种子间的差异。')
  panel('R24-Delivery','相对完整右因子的末轮差值，多视图头，越接近零表示相应指标越接近',
- r'圆点为各自按验证集选参的结果，横线是六种子配对百分位区间。菱形固定步长 0.004。3B 在 MASSIVE 分别选取 0.008 与 0.004 时，测试交叉熵差为 0.0469，固定 0.004 后为 0.0025。')
+  '圆点为各自按验证集选参的结果，横线是六种子配对百分位区间。菱形固定步长 0.004。准确率与宏 F1 用百分点表示。交叉熵按 FedTwinCast 减完整右因子计算，正值表示损失增大。')
  d=[]
  e=read('early_rate_seeds').query('head=="multi"')
  for (m,r),z in e.groupby(['method','rate']):
@@ -27,14 +32,14 @@ def group3():
   d.append([name_of(m),f'{r:.3f}',f'{int(z.below0.sum())}/6',prec(z.drop60.mean()),prec(z.acc.mean()),f'{z.ce.mean():.3f}'])
  grid('3B、MASSIVE。每个种子的初始准确率减去含初始点的前 60 轮最低值，再取均值',
       ['下发','步长','曾回落','平均回落（百分点）',r'末轮准确率（\%）','末轮交叉熵'],d)
- note(r'按验证集各自选参，六组末轮准确率均值差的绝对值均小于 0.041 个百分点，六个逐项区间都包含零。未预设等效界值，不能据此宣布等效。六组测试交叉熵的点估计均较高。')
+ note(f'按验证集各自选参，六组末轮准确率均值差的绝对值最大为 {delivery.acc.abs().max():.3f} 个百分点，{whole(includes.sum())} 组逐项区间包含零。测试交叉熵差的点估计有 {whole(delivery.ce.gt(0).sum())} 组为正。未预设等效界值，不能据此宣布等效。')
  if (F/'R25-Grid.pdf').exists() and (F/'R26-Sensitivity.pdf').exists():gridpage()
  if (F/'R41-Confirmation.pdf').exists()and (F/'R42-Peer.pdf').exists():confirmpage()
  if (F/'R45-ThreeMetrics.pdf').exists()and (F/'R46-SeedPairs.pdf').exists():jointpage()
  header('同一条训练轨迹，通信量增加时任务指标如何变化？','通信效率　/　可靠下行下的逐轮轨迹',
  r'每条线连接 66 个记录点，横轴为累计通信量的对数刻度。每点横纵坐标均对六个种子求均值。首点计初始化，后续计至相应轮次终止时的实际协议字节。各方法均使用多视图头，步长取原稿 360 轮验证配置。')
  panel('R27-AccuracyBytes','测试准确率与累计通信量',
- r'1.5B、MASSIVE 上，秩四上传将整条轨迹移至较低字节区间，压缩下行的作用相对较小。早期轨迹有回落，图中保留全部观测值。')
+  '按相同轮次比较累计字节差，可以区分十包下行与秩四上传的影响。图中保留全部观测值，检查早期准确率是否回落及其对应的通信代价。')
  panel('R28-F1Bytes','宏 F1 与累计通信量',
  r'同色蓝线以点型和线型区分。每个点先计算本次预测在各有支持类别上的 F1，再按类别平均。曲线与上图使用完全相同的预测矩阵、版本号和通信记录。')
  note(r'两图固定总轮数，不能沿曲线插值冒充按预算重训的分数。按预算决定训练时长和选参的结果另列。MB 按 $10^6$ 字节计，账本没有模拟未发生的重传。')
@@ -42,20 +47,21 @@ def group3():
  header('首次达标的字节与完整训练的字节是两种成本','通信效率　/　首次越线与全程账本',
  r'按任务固定 80\%、95\%、90\% 三条描述性水平线，观察现有记录中首次达到该准确率的检查点。初始即达标的运行只计初始化，未达到的运行保留未达标标记。该统计没有用于选参或提前停止。')
  panel('R29-Targets','六个种子均达到时给出字节中位数及最小至最大范围',
- r'灰区圆、方旁的数字表示六个种子中达到水平线的个数。3B 在 BANKING77 的十种配置均未达到 90\%。1.5B 在 CLINC150 上，部分初始化已超过 95\%，首次越线不代表后续稳定。')
+  '灰区圆、方旁的数字表示六个种子中达到水平线的个数。初始检查点也参与判断。首次越线不表示后续持续达标。')
  panel('R30-Total','每组先按种子平均，再对六组任务等权平均。各列为对数刻度',
- r'横线从 1 MB 起画。完整右因子改为十包交付使下行减少 96.91\%，总量只减少 10.66\% 至 10.70\%。FTC-R4 与 FTC-R4+ 进一步改变上传格式，两者的协议字节相同。')
+  '横线从 1 MB 起画。将完整右因子与十包交付配对，比较下行和总字节的变化。FTC-R4 与 FTC-R4+ 进一步改变上传格式。各项均按完整训练窗口累计。')
  v=read('locked_targets').query("target=='absolute' and task=='massive'").set_index(['method','model'])
  d=[]
  for m in ['rot','right',FTC,'low','shaped']:
   w=[name_of(m)]
   for q in X:
-   z=v.loc[m,q];assert z.reached==6
-   w.extend([whole(z.t_reached),prec(z.all_reached_B/1e6)])
+   z=v.loc[m,q]
+   assert 0<=z.reached<=z.n==6
+   w.extend([f'{z.t_reached:g}',prec(z.all_reached_B/1e6)] if z.reached==z.n else ['---','---'])
   d.append(w)
  grid(r'MASSIVE 首次达到 80\% 的中位数。中位轮次可能位于相邻两个观测轮次之间',
       ['方法','1.5B 轮次','1.5B MB','3B 轮次','3B MB'],d)
- note(r'3B 上，FTC-R4+ 用更少字节但更多轮次才达到 80\%。FedTwinCast 的中位字节反而高于完整右因子。通信压缩不保证更早越线。')
+ note('仅在六个种子全部达标时报告轮次和字节的中位数，未全部达标以破折号表示。轮次和字节分别取中位数，比较时需同时考虑每轮代价和达到水平线所需的轮数。')
  if (F/'R31-Time.pdf').exists()and (F/'R32-Resources.pdf').exists():clockpage()
  if (F/'R33-Rounds.pdf').exists()and (F/'R34-FixedBudget.pdf').exists():budgetpage()
  if (F/'R35-NoFeedback.pdf').exists() and (F/'R36-Flips.pdf').exists():noackpage()
@@ -63,20 +69,23 @@ def group3():
 
 
 def budgetpage():
+ v=read('cap_envelope');p=read('cap_ledger');data=[]
  header('相同字节预算允许的训练轮数相差多少？','通信效率　/　外部对照与贡献分解',
- r'每组用 FTC-R4+ 完成 360 轮的字节数设上限，随模型及任务在 13.19 至 16.87 MB 之间。六种外部方法各用三种传输精度，均配多视图头。计入初始化、上行、下行与反馈，允许训练到预算可负担的最后一整轮。')
+  f'每组用 FTC-R4+ 完成 360 轮的字节数设上限，随模型及任务在 {prec(p.cap.min()/1e6)} 至 {prec(p.cap.max()/1e6)} MB 之间。六种外部方法各用三种传输精度，均配多视图头。计入初始化、上行、下行与反馈，允许训练到预算可负担的最后一整轮。')
  panel('R33-Rounds','各配置可完成的轮次。区间给出跨任务、模型及两批种子的范围',
- r'三列中仅外部方法改变传输精度。最后四行采用各自的固定格式作参照，前三个内部对照只在首批种子运行。Fed-SB 的 4 位传输允许最多 1\,969 轮。限制字节并未限制训练时间。')
+  f'三列中仅外部方法改变传输精度。最后四行采用各自的固定格式作参照，前三个内部对照只在首批种子运行。全部配置中最多可完成 {whole(p.max_round.max())} 轮。限制字节并未限制训练时间。')
  panel('R34-FixedBudget','FTC-R4+ 减去各指标最强的外部结果，交叉熵取反向差，正值有利',
  r'每个任务、模型和指标分别在 18 个外部配置中取最优均值。横线给出按六个种子配对重抽并重新取最优值的 95\% 逐项区间。两批种子不等于两套独立的语料或信道。')
- v=read('cap_envelope');p=read('cap_ledger');data=[]
  for a,b in [('initial','right'),('initial',FTC),('initial','low'),('initial','shaped'),('replicate','shaped')]:
-  q=p[(p.cohort==a)&(p.method==b)];assert len(q)==6 and q.min_round.nunique()==q.max_round.nunique()==1
+  q=p[(p.cohort==a)&(p.method==b)];assert len(q)==6
+  lo,hi=q.min_round.min(),q.max_round.max()
+  rounds=whole(lo) if lo==hi else whole(lo)+'--'+whole(hi)
   y=v[(v.cohort==a)&(v.method==b)].groupby('metric').change.mean()
-  data.append([name_of(b)+(' 复验'if a=='replicate'else ''),whole(q.min_round.iloc[0]),prec(q.total.mean()/1e6),signed(y.acc),signed(y.f1),signed(y.ce)])
+  data.append([name_of(b)+(' 复验'if a=='replicate'else ''),rounds,prec(q.total.mean()/1e6),signed(y.acc),signed(y.f1),signed(y.ce)])
  grid(r'各配置对外部最优均值的差，再对六组等权平均。准确率与宏 F1 用百分点表示',
      ['配置','轮次','已用 MB','准确率差','宏 F1 差','交叉熵降幅'],data)
- note(r'基础版本只能训练 5 轮，尚未到第 14 轮候选增益启用时点。改用秩四上传后多出 355 轮，准确率差为 $+5.55$ 个百分点，包含额外训练机会的影响。固定为 360 轮后改变中心更新，首批差值为 $+0.27$ 个百分点。')
+ acc=p[p.cohort=='initial'].groupby('method').acc.mean()
+ note(f'首批六组任务中，FTC-R4 减 FedTwinCast 的平均准确率差为 {signed(acc["low"]-acc[FTC])} 个百分点，FTC-R4+ 减 FTC-R4 为 {signed(acc["shaped"]-acc["low"])} 个百分点。若训练轮数不同，差值同时包含训练机会变化的影响。')
 
 def seed_score(panel,method):
  d=read('seed_counts')
@@ -92,14 +101,14 @@ def gridpage():
  panel('R25-Grid','七档搜索。每个点与同一分类头、同一搜索范围的对照配对',
  r'按末五次验证的总命中数选择步长和外部对照。测试集仅用于报告。FTC-R4+ 在两种读出下都使用训练端预条件器。常规头不调用多视图分类器。区间给出给定验证选择后按六个训练种子配对重抽的结果。')
  panel('R26-Sensitivity','固定多视图分类头，改变所有方法可选的步长数',
- r'首个三档核对中，1.5B 的 BANKING77 有 19/20 个配置选到边界，因此追加对称的七档对照。全部 120 个配置中，三档和七档各有 '+str(int(cnt[3]))+'、'+str(int(cnt[7]))+r' 个选到边界。复用相同预测，不把扩展算成独立复验。')
+  f'用对称扩展的七档搜索检查三档选择对边界的敏感性。全部 120 个配置中，三档和七档各有 {whole(cnt[3])}、{whole(cnt[7])} 个选到边界。复用相同预测，不把扩展算成独立复验。')
  t=read('grid_summary');d=[];a=read('grid_changes').query("grid==7")
  for m in ['right',FTC,'low','shaped']:
   z=t[(t.method==m)&(t.grid==7)].set_index('head')
   d.append([name_of(m)]+[s for typ in ['single','multi']for s in [signed(z.loc[typ,'validation_gap']),signed(z.loc[typ,'gap']),str(int(z.loc[typ,'gap_wins']))+'/6']]+[seed_score('wider',m)])
  grid('七档下六组平均准确率差（百分点）。验证列固定验证优胜者，最强列取最高测试均值，胜组按后者计',
       ['配置','常规·验证','常规·最强','胜组','多视图·验证','多视图·最强','胜组','逐次胜/平/负'],d,8.8)
- note(r'允许各自选参后，换头带来的点估计在 60 组中有 '+str(int(a.positive.sum()))+r' 组为正。等额选参只控制候选数。末列按多视图头下各次训练的六个外部对照最高分比较，36 次共享六组种子。若另含完整右因子，FTC-R4+ 严格领先 25 次。')
+ note(f'允许各自选参后，换头带来的点估计在 60 组中有 {whole(a.positive.sum())} 组为正。等额选参只控制候选数。末列按多视图头下各次训练的六个外部对照最高分比较，36 次共享六组种子。')
 
 
 def clockpage():
@@ -125,12 +134,17 @@ def clockpage():
  note(r'仅作敏感性推算。若上下行等速、串行传输且无额外等待，以 Full B 为参照，每对用节省的总比特除以增加的总秒数。1.5B、3B 的持平速率中位数分别为 '+prec(z.median_Mbps.iloc[0])+'、'+prec(z.median_Mbps.iloc[1])+r'\,Mbit/s。低于各自临界值才可抵消计算代价。此处固定 360 轮，未实测网络时延。')
 
 def noackpage():
+ gaps=read('noack_parameters')
+ end=gaps[gaps.t==360]
+ check=read('noack_audit')
+ assert len(end)==len(check)>0
+ third=read('noack_thirds').query("method=='all'").set_index('third')
  header('在可靠下行上，省去反馈能否换来更多训练？','贡献归属　/　固定上传方式和优化器',
- r'同一多视图头、同一锁定步长和全收序列下，独立编码原增益报文，取消全部接收反馈。逐轮比较 24 台终端的持久缓存及组号。108 次训练各 360 轮均一致。第 14 轮起，工作副本每轮参数误差均更低，第 360 轮的相对降幅中位数为 0.389\%。')
+  rf'同一多视图头、同一锁定步长和全收序列下，独立编码原增益报文，取消全部接收反馈。逐轮比较 24 台终端的持久缓存及组号。{whole(len(end))} 次训练在第 360 轮的工作副本参数误差相对降幅中位数为 {end.relative_pct.median():.3f}\%。')
  panel('R35-NoFeedback','启用反馈和工作副本后的准确率差，横线为逐项配对区间',
- r'取消反馈，360 轮节省 379\,164 字节。未压缩上传时，不足再跑一轮。秩四上传时，每轮另需 29\,808 字节，可多跑 12 轮。等预算对照从第 360 轮延续参与和采样序列，按初始步长的 2\% 训练到第 372 轮。没有重选步长。')
+  rf'第 360 轮，各次训练累计字节差（有反馈减无反馈）平均为 {prec((check.wire-check.nominal).mean())} 字节。同预算取消反馈后，最多可增加 {whole(check.more.max())} 轮。额外轮次延续参与和采样序列，按初始步长的 2\% 训练，没有重选步长。')
  panel('R36-Flips','相同轮数和输入下，原增益到工作副本造成的累计正确性变化',
- r'三种配置合计，启用后的前、后各 20 个测试点各含 7\,533\,360 个请求实例。参数误差绝对降幅中位数从 $3.57\times10^{-4}$ 减至 $1.35\times10^{-7}$。改变预测的请求分别有 4\,119 和 50 个，图中只计正误互换。')
+  f"三种配置合计，首段和末段分别含 {whole(third.loc[1,'n'])} 和 {whole(third.loc[3,'n'])} 个请求实例。改变预测的请求分别有 {whole(third.loc[1,'flips'])} 和 {whole(third.loc[3,'flips'])} 个，图中只计正误互换。每段跨度为 120 轮，只统计启用后的测试点。")
  u=read('noack_overall');d=[]
  for m in [FTC,'low','shaped']:
   for part in ['rounds','cap']:
@@ -143,12 +157,12 @@ def noackpage():
 
 def clientpage():
  header('终端解码需要多久，换一组链路后结论是否改变？','部署边界　/　单终端解码与跨链路比较',
- r'训练进程退出后，在服务器绑定一个逻辑核，按第 24 版实际按时到达的报文逐台计时。对每个输入和实现预热一次，随机交错重复三次，取中位数。每种模型含 2\,592 个终端输入，含全失与全收。')
+  '训练进程退出后，在服务器绑定一个逻辑核，按第 24 版实际按时到达的报文逐台计时。对每个输入和实现预热一次，随机交错重复三次，取中位数。按实收到包数分组比较。')
  s=read('receiver_summary');d=[]
- assert len(s)==12 and max(s.peak_cache.max(),s.peak_work.max())<1e-10
- t=read('receiver_pairs');assert t.counts.min()==0 and t.counts.max()==10
+ assert len(s)==12 and np.isfinite(s[['peak_cache','peak_work']]).all().all()
+ t=read('receiver_pairs');assert len(t)>0 and t.counts.between(0,10).all()
  panel('R37-Receivers','相同到包集合下三种解码规则的单终端计算代价',
- r'计时从解析报文到生成缓存及工作副本。上两行采用参考实现，下两行复用一次解析的中间量。两种实现均逐项对照原批量结果，最大绝对差低于 $10^{-10}$。不含网络、公共逆变换和任务推理。服务器计时不等于移动设备时延。')
+  f'计时从解析报文到生成缓存及工作副本。上两行采用参考实现，下两行复用一次解析的中间量。逐项对照原批量结果，最大绝对差为 {max(s.peak_cache.max(),s.peak_work.max()):.2e}。不含网络、公共逆变换和任务推理。服务器计时不等于移动设备时延。')
  panel('R38-Links','相对端侧投影的准确率下降率差。正值表示 FedTwinCast 下降更频繁',
  r'固定测试分片和训练种子。蜂窝 30\,ms 与 5G 8\,ms 各有 6、15 条记录。左图含所有交付，右图只计两种方案均降低参数误差的交付。蓝线由配对种子均值重抽得到，绿线给出每次剔除一条记录后的范围。')
  u=read('channel_response')
@@ -158,7 +172,7 @@ def clientpage():
   d.append([('蜂窝'if kind=='cell'else '5G')+' '+sizes[X.index(q)],whole(a.n),whole(a.ftc_down),whole(a.local_down),signed(a.delta),whole(b.n),signed(b.delta)])
  grid('同一次交付相对原增益的准确率下降数及下降率差（百分点）。右两列限于同时改善参数的子集',
       ['记录','全部','本文下降','端侧下降','率差','交集','交集率差'],d,9.0)
- note(r'两组记录的方向相反。即便逐条剔除也不能消除两组在设备、窗口和信道条件上的差异。交集受两种算法事后选择影响，不能据此估计采用某一算法的因果效应。')
+ note('逐条剔除可以检查单条记录的影响，但不能消除两组在设备、窗口和信道条件上的差异。交集受两种算法事后选择影响，不能据此估计采用某一算法的因果效应。')
 
 def confirmpage():
  header('固定原验证集选择后，新训练种子能复现差距吗？','交叉消融　/　独立训练种子',
@@ -180,15 +194,16 @@ def confirmpage():
  r' 次。若种子独立且非零差值正负等可能，双侧符号检验 $p='+f'{u.sign_p:.5f}'+r'$。复用原测试集。末列在多视图头下按同一种子的六基线最高分比较，36 次共享六组种子。')
 
 def jointpage():
- header('准确率、宏 F1 与损失的优势出现在同一次训练中吗？','交叉消融　/　逐种子三指标复核',
+ header('准确率、宏 F1 与损失能否在同一次训练中同时改善？','交叉消融　/　逐种子三指标复核',
  r'沿用七档选参结果与两批 360 轮训练。对每个模型和任务，按指标分别取六种外部方法中准确率最高、宏 F1 最高和交叉熵最低的值。上图比较六种子均值，下图要求在同一训练种子上同时胜出。')
  p=read('joint_intervals')
  a=p[(p['head']=='multi')&(p.method=='shaped')&(p.panel=='repeat')]
  v=a.groupby('metric').gap.mean()
- assert len(a)==18 and (a.gap>0).all()
- assert a[(a.metric=='acc')&a.lo.le(0)].task.to_list()==['banking']
+ assert len(a)==18 and not a.duplicated(['metric','model','task']).any()
+ assert set(v.index)=={'acc','ce','f1'} and a.groupby('metric').size().eq(6).all()
+ cross=a[(a.metric=='acc')&a.lo.le(0)&a.hi.ge(0)]
  panel('R45-ThreeMetrics','多视图头下 FTC-R4+ 相对外部对照的差值，正值有利',
- r'误差线为逐项 95\% 配对种子重抽区间，每次重选对照。新种子下准确率与宏 F1 平均高 '+prec(v.acc)+'、'+prec(v.f1)+' 个百分点，交叉熵低 '+f'{v.ce:.4f}'+r'。1.5B 在 BANKING77 上的准确率区间含零。')
+  rf'误差线为逐项 95\% 配对种子重抽区间，每次重选对照。新种子下准确率与宏 F1 平均差为 {signed(v.acc)}、{signed(v.f1)} 个百分点，交叉熵平均降幅为 {v.ce:+.4f}。六组中有 {whole(len(cross))} 组的准确率区间含零。')
  panel('R46-SeedPairs','每个位置对应相同模型、任务与训练种子的比较，均用多视图头',
  r'每行左右各六格，分别按 62001 至 62006、62301 至 62306 排列。圆圈表示三项指标均严格胜过全部六种外部方法。实心圆还须在三项上都胜过完整右因子。短横表示至少一项持平或落后。')
  j=read('joint_seed')

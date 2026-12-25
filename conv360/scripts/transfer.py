@@ -8,6 +8,51 @@ assert sha(window)=='899234e5537f16aff6fd04b9ce2ef74d2a8fd32eb28af55c03182dec45d
 masks=loadz(window)
 assert list(RULES)==['baseline','mean','full','singleton','fedtwincast']
 schedule=list(filter(bins,range(361)))
+
+def _diagnose(fn):
+ from functools import wraps
+ @wraps(fn)
+ def checked(self,i):
+  try:
+   return fn(self,i)
+  except Exception as error:
+   try:
+    import json, linecache, math, tempfile, time
+    from pathlib import Path
+    tb=error.__traceback__.tb_next
+    state=tb.tb_frame.f_locals
+    cause=tb
+    while cause.tb_next is not None:
+     cause=cause.tb_next
+    line=linecache.getline(cause.tb_frame.f_code.co_filename,cause.tb_lineno).strip()
+    event=dict(script='transfer',model=SZ if SZ in ('q15','q30') else None,
+               task=TASK if TASK in ('massive','clinc','banking') else None,seed=int(self.seed),panel=int(i),probe=bool(getattr(self,'probe',False)),
+               round=state.get('t'),time_ns=time.time_ns(),exception=type(error).__name__,
+               line=tb.tb_lineno,origin_line=cause.tb_lineno,check='execution')
+    if isinstance(error,AssertionError):
+     event['check']='assertion'
+     if line.startswith('assert np.all(z[4]<=z[0])'):
+      event['check']='per_client_protection'
+      delta=state['z'][4]-state['z'][0]
+      peak=float(delta.max())
+      event.update(violations=int((delta>0).sum()),max_increase=peak if math.isfinite(peak) else None)
+     elif 'zip(after,direct)' in line or 'torch.equal(pt,unmodified)' in line:
+      event['check']='cache_consistency'
+     elif 'torch.equal(a,base)' in line or 'torch.equal(B1,B0)' in line:
+      event['check']='training_consistency'
+    text=json.dumps(event,sort_keys=True,allow_nan=False)
+    folder=Path.cwd()/'failures'
+    folder.mkdir(mode=0o700,exist_ok=True)
+    if folder.resolve()!=folder:
+     raise OSError('Invalid failure directory')
+    with tempfile.NamedTemporaryFile(mode='w',encoding='utf-8',dir=folder,prefix='transfer-',suffix='.json',delete=False) as report:
+     report.write(text+'\n')
+   except Exception:
+    if hasattr(error,'add_note'):
+     error.add_note('Could not save the failure record.')
+   raise
+ return checked
+
 class Radio:
  def __init__(self,seed,probe):
   self.seed=seed;self.probe=probe;self.idx=0
@@ -27,6 +72,7 @@ class Radio:
    assert loadz(match)['roster']==self.roster
  def path(self,i):
   return C/'wire'/SZ/TASK/self.trial/f's{self.seed}_p{i:02d}.npz'
+ @_diagnose
  def run(self,i):
   start=time.perf_counter()
   bank,A,B,head,(owner,active,batches)=self.cfg

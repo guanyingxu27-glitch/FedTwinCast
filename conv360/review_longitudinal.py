@@ -10,7 +10,7 @@ def stats(arm,f):
   assert (k[k>=14]==np.r_[15,18,21,24,np.arange(30,361,6)]).all()
   assert np.max(abs((A==y).mean(axis=2)-t['test'][:,:,0]))<1e-8
   box=t['loss'][:,4]-t['loss'][:,0]
-  assert box.max()<=0 and box[:13].min()==0
+  assert np.isfinite(box).all() and np.all(box<=0) and np.all(box[:13]==0)
   post=k>=14;ticks=k[post];v=A[post];D=t['test'][post,1]-t['test'][post,0]
   ph=box[ticks-1]
   previous=v[:,0]==y;now=v[:,1]==y
@@ -22,7 +22,8 @@ def stats(arm,f):
   fixed=bins(now&~previous);broken=bins(~now&previous)
   assert np.array_equal(hit-ref,fixed-broken)
   delta=hit-ref;gain=delta>0;down=delta<0;drop=-delta*100/counts
-  assert np.all(ph[down]<0) and np.all(ph[gain]<0)
+  assert np.all(gain<=fixed) and np.all(down<=broken)
+  assert np.all(fixed+broken<=counts)
   old=ref*100/counts;new=hit*100/counts
   def bottom(x):return (np.sort(x,axis=1)[:,:3]@[1.,1.,.4])/2.4
   def total(x):return x.sum(axis=1)
@@ -71,9 +72,19 @@ def main():
  assert not d.duplicated(ix+['version']).any() and not s.duplicated(ix).any()
  before=read('paired_outcomes').query("method=='fedtwincast' and version==360").rename(columns={'panel':'arm'}).sort_values(ix)
  after=d.query('version==360').sort_values(ix)
+ assert after.set_index(ix).index.equals(before.set_index(ix).index)
  for k,v in [('param_down','param_good'),('more','up'),('less','down'),('clients_fixed','fixed'),('clients_broken','broken'),('client_delta','delta_mean'),('worst_drop','worst_drop')]:
   np.testing.assert_allclose(after[v],before[k],rtol=1e-9,atol=1e-9)
- assert s[s.arm.eq('original')].all_better.sum()==1913588
+ trace=s.set_index(ix).sort_index()
+ checkpoints=d.groupby(ix)
+ assert trace.index.equals(checkpoints.size().index)
+ assert trace.points.eq(checkpoints.size()).all()
+ for k,v in [('tested','n'),('paired_gain','param_good'),('accuracy_better','up'),('accuracy_worse','down'),('positive','fixed'),('negative','broken')]:
+  assert trace[k].eq(checkpoints[v].sum()).all()
+ assert trace.params_ever.eq(checkpoints.full_ever_parameter_better.max()).all()
+ assert trace.paired_gain.le(trace.all_better).all()
+ assert (trace.all_better+trace.all_worse).le(trace.total_parameter).all()
+ assert (trace.ever_only_up+trace.ever_only_down+trace.ever_both+trace.always_unchanged).eq(trace.n).all()
  cols=[k for k in s if k not in ix+['points','fingerprint']]
  for keys,fname in [(['arm','model','task'],'units'),(['arm'],'total')]:
   out=s.groupby(keys)[cols].sum().reset_index()

@@ -1,0 +1,95 @@
+{
+  "scope": "Historical regression targets for existing review tables only. Not used to generate data, select settings or compute results.",
+  "exact_sources": {
+    "candidates": 2379938
+  },
+  "life_total": {
+    "original": 1913588
+  },
+  "window_mix": {
+    "both": 12880,
+    "both_at_30": 2975
+  },
+  "opportunity_total": {
+    "baseline": [
+      0,
+      0
+    ],
+    "mean": [
+      60134,
+      7722
+    ],
+    "full": [
+      58352,
+      501
+    ],
+    "singleton": [
+      58068,
+      87
+    ],
+    "fedtwincast": [
+      57738,
+      0
+    ]
+  },
+  "tail_summary": {
+    "tasks": [
+      "massive",
+      "clinc",
+      "banking"
+    ],
+    "accuracy_percent": {
+      "baseline": [
+        71.304,
+        93.537,
+        88.377
+      ],
+      "local_projection": [
+        71.315,
+        93.538,
+        88.376
+      ],
+      "svd_rs": [
+        66.762,
+        93.329,
+        87.689
+      ],
+      "mtdc_rs": [
+        67.879,
+        93.439,
+        88.029
+      ],
+      "tq_mse": [
+        67.937,
+        93.617,
+        88.498
+      ],
+      "fedtwincast": [
+        71.314,
+        93.542,
+        88.376
+      ],
+      "complete": [
+        71.656,
+        93.581,
+        88.447
+      ]
+    },
+    "original_360": {
+      "param_down": 6132,
+      "reduce_correct": 158,
+      "reduce_wrong": 162
+    }
+  },
+  "noack_audit": {
+    "ack": 379164,
+    "more": {
+      "fedtwincast": 0,
+      "low": 12,
+      "shaped": 12
+    },
+    "state_equal": 360,
+    "matched_checks": 66,
+    "protected": 347
+  }
+}

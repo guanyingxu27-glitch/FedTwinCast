@@ -28,3 +28,14 @@ Thumbs.db
 /conv360/results/
 /conv360/tables/
 /conv360/outputs/
+/failures/
+/paired360/*/
+!/paired360/code/
+!/paired360/reference/
+!/paired360/sealed/
+!/paired360/evidence/
+/paired360/evidence/*
+!/paired360/evidence/ledger/
+/paired360/binding.json
+/paired360/mode.txt
+*.bench.npz

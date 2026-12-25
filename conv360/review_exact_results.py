@@ -19,7 +19,7 @@ def load_set(model,task,sd):
  n=len(key);assert n==b['events'] and old.shape==(n,10) and (old[:,4:]<=1).all()
  assert len(np.unique(key,axis=0))==n and harms.shape==first.shape==(n,24) and v.shape==(n,3)
  assert np.all((key[:,0]<15)&(key[:,1]>=14)&(key[:,1]<=24)&(key[:,2]<12)&(key[:,3]>0)&(key[:,3]<1024))
- assert obs.shape==(15,24,24,10)and obs.max()==1
+ assert obs.shape==(15,24,24,10) and np.isin(obs,[0,1]).all()
  last=np.max(obs*np.arange(1,11),axis=-1)
  have=np.maximum.accumulate(last,axis=2)>0
  groups=np.where(last,last,have.astype(int)*11)
@@ -56,7 +56,13 @@ def main():
  c=b.groupby('method')[cols].sum()
  c['miss_rate']=100*c.false_pass/(c.false_pass+c.correct_reject)
  c['lost_rate']=100*c.false_reject/(c.correct_pass+c.false_reject)
- assert int(a.candidates.sum())==2379938
+ assert not a.duplicated(ID).any() and not b.duplicated(ID+['method']).any()
+ assert b.groupby(ID).method.nunique().eq(len(c)).all()
+ linked=b.merge(a[ID+['candidates','passes']],on=ID,how='left',validate='many_to_one')
+ assert linked.tested.eq(linked.candidates).all()
+ assert (linked.correct_pass+linked.false_reject).eq(linked.passes).all()
+ assert (linked.correct_reject+linked.false_pass).eq(linked.candidates-linked.passes).all()
+ assert c.tested.eq(a.candidates.sum()).all()
  print(c.to_string(float_format=lambda x:'%.4f'%x))
  print(a.select_dtypes(include='number').sum().iloc[1:7].astype('int64').to_dict(), 'max bits',int(a.width.max()))
  for name,w in zip(['exact_sources','exact_detail','exact_totals','exact_by_task'],
