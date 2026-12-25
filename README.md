@@ -1,8 +1,38 @@
 # FedTwinCast
 
-FedTwinCast studies how a receiver's cache affects the reconstruction of
-LoRA updates across broadcasts. The original experiment and the shared-readout
-extension use the same users, batches, adapter rank and packet budget.
+**FedTwinCast** is a framework for broadcasting low-rank adaptation (LoRA)
+updates in federated learning. Two clients can receive the same packets
+yet reconstruct different adapters because earlier packet losses have
+left them with different cached states. A shared change to the decoding
+gains can therefore reduce one client's reconstruction error and increase
+another's.
+
+## Architecture
+
+[![FedTwinCast architecture showing client caches, feedback coding at the edge, and paired decoding in receiver digital twins at the server](docs/fedtwincast-architecture.png)](docs/fedtwincast-architecture.pdf)
+
+[View the vector PDF](docs/fedtwincast-architecture.pdf)
+
+1. **Synchronize on demand.** The edge node records which packets reached
+   each client on time. It indexes the reception histories consistent with
+   the group acknowledgments and can send part of the index in advance.
+   After a switch request, the next acknowledgment carries the remaining
+   index bytes and the new reception bitmaps.
+2. **Test a shared gain before broadcast.** The server replays past
+   transmissions using the recovered histories to reconstruct each
+   receiver's decoding state. It fits candidate gains for each group.
+   Each digital twin compares the candidate and baseline from the same
+   prediction under the same trial reception mask. If any feasible mask
+   increases any group member's error, the server rejects the change.
+   It selects among passing groups subject to packet capacity.
+3. **Keep the cache independent of the correction.** After broadcast,
+   each client decodes the packets it actually received. The baseline
+   decoder updates the persistent cache. A selected correction applies
+   only to a temporary copy used for inference.
+
+The joint test protects each client's **block-weighted squared parameter
+reconstruction error** relative to baseline decoding on the same reception
+trace. Classification accuracy is evaluated separately.
 
 This guide covers training and wireless replay. See [REVIEW.md](REVIEW.md)
 for supplementary experiments, numerical checks and plots.
